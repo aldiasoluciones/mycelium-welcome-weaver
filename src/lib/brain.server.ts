@@ -128,3 +128,15 @@ export function friendlyAiError(e: unknown): string {
   } else console.error(e);
   return "Myko perdió la conexión con la red subterránea. Intenta de nuevo.";
 }
+
+export async function synthesize(text: string) {
+  const { generateSpeech } = await import("@lovable.dev/ai-gateway");
+  const clean = text.replace(/[*_#`>\[\]]/g, "").replace(/\s+/g, " ").trim();
+  const res = await generateSpeech({
+    model: "google/gemini-3.1-flash-tts-preview",
+    contents: [{ role: "user", parts: [{ text: `Lee esto en español latino como Myko: una persona real, cálida, vivaz y sonriente, con pausas naturales, respiraciones suaves y ritmo conversacional ágil (nada de tono robótico ni de locutor): ${clean}` }] }],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } },
+  });
+  const buf = await res.arrayBuffer();
+  return { audio: Buffer.from(buf).toString("base64"), type: res.contentType };
+}

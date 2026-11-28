@@ -24,7 +24,7 @@ const TUTOR: Record<string, string> = { "Ingeniería": "Maitake", "Producto": "C
 const AVATARS = ["🍄", "🌱", "🌿", "🌲", "🦔", "🐌", "🦋", "🌙"];
 
 const STEPS: { key: Key; ask: (p: P) => string; chips?: string[]; list?: boolean }[] = [
-  { key: "name", ask: () => "¡Bienvenido a la red! Antes de cualquier cosa, activemos tu perfil. ¿Cómo te llamas?" },
+  { key: "name", ask: () => "¡Hola! Soy Myko. Activemos tu perfil en un minuto, rapidito: ¿cómo te llamas?" },
   { key: "title", ask: (p) => `¡Encantado, ${p.name}! ¿Cuál es tu puesto en Mycelium?` },
   { key: "area", ask: () => "¿En qué área vas a echar raíces?", chips: Object.keys(TUTOR) },
   { key: "superpowers", ask: () => "Hora del lado LinkedIn: dime tus superpoderes profesionales, separados por comas.", list: true },

@@ -122,3 +122,15 @@ export const saveProfile = createServerFn({ method: "POST" })
     await supabaseAdmin.from("onboarding_tasks").update({ done: true }).eq("title", "Activa tu perfil de colaborador");
     return { id: ins.data.id };
   });
+
+export const speakText = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ text: z.string().min(1).max(1500) }).parse(d))
+  .handler(async ({ data }) => {
+    const { synthesize } = await import("./brain.server");
+    try {
+      return { ok: true as const, ...(await synthesize(data.text)) };
+    } catch (e) {
+      console.error("tts", e);
+      return { ok: false as const };
+    }
+  });

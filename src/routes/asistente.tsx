@@ -37,6 +37,9 @@ function Assistant() {
   const endRef = useRef<HTMLDivElement>(null);
   const brain = useQuery(brainQuery);
   const needsProfile = brain.data ? brain.data.profiles.length === 0 : false;
+  useEffect(() => {
+    if (needsProfile) setMessages((m) => (m.length === 1 ? [{ role: "assistant", text: "¡Hola! Soy Myko. Antes de todo, activemos tu perfil en un minuto: toca el aviso de arriba y arrancamos con tu nombre." }] : m));
+  }, [needsProfile]);
 
   const mutation = useMutation({
     mutationFn: askFn,
@@ -89,7 +92,7 @@ function Assistant() {
         {needsProfile && (
           <Link to="/perfil" className="glass flex items-center gap-3 rounded-2xl border border-spore/40 p-4 transition-colors hover:border-spore">
             <UserRound className="size-5 shrink-0 text-spore" />
-            <span className="min-w-0 text-sm"><span className="font-medium">Primero lo primero: activemos tu perfil.</span> <span className="text-muted-foreground">Una entrevista viva de 2 minutos para que la red te conozca.</span></span>
+            <span className="min-w-0 text-sm"><span className="font-medium">Primero lo primero: activemos tu perfil.</span> <span className="text-muted-foreground">Un minuto, empezando por tu nombre, para que la red te conozca.</span></span>
           </Link>
         )}
         <div className="flex-1 space-y-4 py-4">

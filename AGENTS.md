@@ -34,5 +34,5 @@ use the editor.
 - One shared query key ["brain"] (src/lib/brain-query.ts) holds every table; every save invalidates it. Why: Myko must know edits on the very next question.
 - Myko answers only from Vault rows injected into the prompt, with a strict JSON schema (answer, sources, documented, contact); undocumented questions are logged in gaps. Why: deterministic, cited, no hallucinations.
 - Every doc/role save writes a changelog row with author and reason; docs bump version. Why: bi-temporal rule lineage, nothing is deleted.
-- Voice uses the browser Web Speech APIs (src/hooks/use-voice.ts), not a paid live session. Why: user asked for Web Speech Recognition and Speech Synthesis.
+- Voice: listening uses browser Web Speech Recognition; Myko speaks with AI neural TTS (speakText server fn, Gemini TTS voice Aoede) and falls back to browser speech synthesis on failure. Why: user asked for ultra-realistic human voice.
 - Collaborator profiles (src/routes/perfil.tsx) come from a scripted step-by-step interview, not the AI; saving writes a changelog row and completes the "Activa tu perfil de colaborador" task. Why: activation must be first, fast and deterministic.

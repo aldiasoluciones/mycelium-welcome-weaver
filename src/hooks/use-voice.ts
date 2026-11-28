@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { speakText } from "@/lib/brain.functions";
 
 type Rec = {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -15,6 +17,9 @@ export function useVoice(onFinal: (text: string) => void) {
   const recRef = useRef<Rec | null>(null);
   const cb = useRef(onFinal);
   cb.current = onFinal;
+  const tts = useServerFn(speakText);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const turn = useRef(0);
 
   useEffect(() => {
     const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
@@ -40,32 +45,53 @@ export function useVoice(onFinal: (text: string) => void) {
     rec.onend = () => { setListening(false); setInterim(""); };
     rec.onerror = () => { setListening(false); };
     recRef.current = rec;
-    return () => { rec.stop(); window.speechSynthesis?.cancel(); };
+    return () => { rec.stop(); window.speechSynthesis?.cancel(); audioRef.current?.pause(); };
   }, []);
 
   const listen = useCallback(() => {
     if (!recRef.current) return;
+    turn.current++;
+    audioRef.current?.pause();
     window.speechSynthesis?.cancel();
     setSpeaking(false);
     try { recRef.current.start(); setListening(true); } catch { /* already started */ }
   }, []);
   const stopListening = useCallback(() => recRef.current?.stop(), []);
 
-  const speak = useCallback((text: string) => {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+  const browserSpeak = useCallback((text: string) => {
+    if (!("speechSynthesis" in window)) return setSpeaking(false);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "es-ES";
-    u.rate = 1.05;
-    u.pitch = 1.1;
-    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith("es"));
+    u.rate = 1.0;
+    u.pitch = 1.0;
+    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("es"));
+    const voice = voices.find((v) => /natural|neural|online|premium|enhanced|google/i.test(v.name)) ?? voices[0];
     if (voice) u.voice = voice;
     u.onstart = () => setSpeaking(true);
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(u);
   }, []);
-  const stopSpeaking = useCallback(() => { window.speechSynthesis?.cancel(); setSpeaking(false); }, []);
+
+  const speak = useCallback(async (text: string) => {
+    const id = ++turn.current;
+    audioRef.current?.pause();
+    window.speechSynthesis?.cancel();
+    setSpeaking(true);
+    try {
+      const r = await tts({ data: { text: text.slice(0, 1500) } });
+      if (id !== turn.current) return;
+      if (!r.ok) return browserSpeak(text);
+      const a = new Audio(`data:${r.type};base64,${r.audio}`);
+      audioRef.current = a;
+      a.onended = () => setSpeaking(false);
+      a.onerror = () => setSpeaking(false);
+      await a.play();
+    } catch {
+      if (id === turn.current) browserSpeak(text);
+    }
+  }, [tts, browserSpeak]);
+  const stopSpeaking = useCallback(() => { turn.current++; audioRef.current?.pause(); window.speechSynthesis?.cancel(); setSpeaking(false); }, []);
 
   return { supported, listening, speaking, interim, listen, stopListening, speak, stopSpeaking };
 }
