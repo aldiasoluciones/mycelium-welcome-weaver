@@ -60,7 +60,7 @@ function Assistant() {
   };
 
   const voice = useVoice(send);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [messages, mutation.isPending]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages, mutation.isPending]);
 
   const state: OrbState = voice.listening ? "listening" : mutation.isPending ? "thinking" : voice.speaking ? "speaking" : "idle";
   const status = { idle: "Toca la esfera para hablar", listening: "Te escucho…", thinking: "Buscando en el Vault…", speaking: "Myko está hablando" }[state];
