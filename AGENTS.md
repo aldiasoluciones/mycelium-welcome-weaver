@@ -38,3 +38,6 @@ use the editor.
 - Collaborator profiles (src/routes/perfil.tsx) come from a scripted step-by-step interview, not the AI; saving writes a changelog row and completes the "Activa tu perfil de colaborador" task. Why: activation must be first, fast and deterministic.
 - The assistant hands profile-creation intent to /perfil with nuevo=true, even when shared demo profiles exist. Why: general AI chat cannot save profiles and must not conduct a dead-end interview.
 - Assistant request history uses shared validation limits from src/lib/chat-history.ts, while the UI retains all messages. Why: long conversations must not fail the server validator.
+- Assistant answers use Gemini Flash structured JSON with minimal reasoning; sparring keeps its existing model. Why: reduce conversational latency without dropping Vault citations.
+- Voice hands-free is explicitly started by the user, pauses recognition during requests/audio, and resumes after playback; permission errors disable it. Why: avoid repeated taps, echoes, and microphone retry loops.
+- Assistant messages scroll in a bounded pane, never by scrolling the document; neural speech prefetches the remainder after the first sentence. Why: keep controls visible and reduce the initial audio wait.

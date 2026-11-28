@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar } from "lucide-react";
+import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar, Settings2, Pause } from "lucide-react";
 import { ask } from "@/lib/brain.functions";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
@@ -29,7 +29,7 @@ const SUGGESTIONS = ["¿Qué significa 'Vault as ground truth'?", "¿Con quién 
 function Assistant() {
   const navigate = Route.useNavigate();
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", text: "¡Hola! Soy Myko, la red subterránea que lo conecta todo. Toca la esfera para hablarme o escríbeme abajo. ¿Por dónde empezamos?" },
+    { role: "assistant", text: "¡Hola! Soy Myko, la red subterránea que lo conecta todo. ¿Activamos tu perfil o exploramos el Vault?" },
   ]);
   const [input, setInput] = useState("");
   const [humor, setHumor] = useState(1);
@@ -37,7 +37,8 @@ function Assistant() {
   const [voiceOn, setVoiceOn] = useState(true);
   const qc = useQueryClient();
   const askFn = useServerFn(ask);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const brain = useQuery(brainQuery);
   const needsProfile = brain.data ? brain.data.profiles.length === 0 : false;
   useEffect(() => {
@@ -68,6 +69,7 @@ function Assistant() {
       void navigate({ to: "/perfil", search: { nuevo: true } });
       return;
     }
+    voice.stopListening();
     voice.stopSpeaking();
     const history = prepareChatHistory(messages);
     setMessages((m) => [...m, { role: "user", text: q }]);
@@ -75,38 +77,41 @@ function Assistant() {
     mutation.mutate({ data: { question: q, history, humor, focus } });
   };
 
-  const voice = useVoice(send);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages, mutation.isPending]);
+  const voice = useVoice(send, mutation.isPending);
+  useEffect(() => {
+    const pane = messagesRef.current;
+    pane?.scrollTo({ top: pane.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }, [messages, mutation.isPending]);
 
-  const state: OrbState = voice.listening ? "listening" : mutation.isPending ? "thinking" : voice.speaking ? "speaking" : "idle";
-  const status = { idle: "Toca la esfera para hablar", listening: "Te escucho…", thinking: "Buscando en el Vault…", speaking: "Myko está hablando" }[state];
+  const state: OrbState = voice.listening ? "listening" : (mutation.isPending || voice.preparing) ? "thinking" : voice.speaking ? "speaking" : "idle";
+  const status = voice.error || (voice.preparing ? "Preparando la voz…" : { idle: voice.handsFree ? "Seguimos conversando" : "Myko está listo", listening: "Te escucho…", thinking: "Buscando en el Vault…", speaking: "Myko está hablando" }[state]);
+  const toggleConversation = () => voice.handsFree ? voice.pauseConversation() : voice.startConversation();
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="flex min-h-[calc(100vh-6rem)] min-w-0 flex-col">
-        <div className="flex flex-col items-center py-4">
-          <Orb
-            state={state}
-            size={200}
-            onClick={() => {
-              if (!voice.supported.listen) return;
-              if (voice.listening) voice.stopListening();
-              else voice.listen();
-            }}
-          />
-          <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
-            {voice.interim || (voice.supported.listen ? status : "Tu navegador no admite voz; usa el chat.")}
-          </p>
-        </div>
+    <div className="relative mx-auto grid h-[calc(100dvh-7.25rem)] min-h-80 max-w-6xl gap-6 md:h-[calc(100dvh-6rem)] lg:grid-cols-[minmax(0,1fr)_280px]">
+      <section className="flex min-h-0 min-w-0 flex-col">
+        <header className="flex shrink-0 items-center gap-3 border-b border-border pb-3">
+          <div className="shrink-0"><Orb state={state} size={72} onClick={toggleConversation} /></div>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl">Myko</h1>
+            <p className="break-words text-sm text-muted-foreground" aria-live="polite">
+              {voice.interim || (voice.supported.listen ? status : "Voz no disponible; seguimos por chat.")}
+            </p>
+          </div>
+          <Button type="button" variant={voice.handsFree ? "secondary" : "outline"} size="icon" disabled={!voice.supported.listen} onClick={toggleConversation} aria-pressed={voice.handsFree} aria-label={voice.handsFree ? "Pausar manos libres" : "Iniciar manos libres"} title={voice.handsFree ? "Pausar manos libres" : "Iniciar manos libres"}>
+            {voice.handsFree ? <Pause /> : <Mic />}
+          </Button>
+          <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setSettingsOpen((v) => !v)} aria-label="Ajustes de Myko" aria-expanded={settingsOpen}><Settings2 /></Button>
+        </header>
 
-        <div className="flex justify-start">
+        <div className="flex shrink-0 justify-start py-2">
           <Button asChild variant="outline">
             <Link to="/perfil" search={{ nuevo: true }} onClick={() => voice.stopSpeaking()}>
               <UserRound className="size-4" /> Activar mi perfil
             </Link>
           </Button>
         </div>
-        <div className="flex-1 space-y-4 py-4">
+        <div ref={messagesRef} role="log" aria-label="Conversación con Myko" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-3 pr-2">
           {messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
               <div className={`max-w-[85%] rounded-2xl px-4 py-3 animate-rise ${m.role === "user" ? "bg-primary text-primary-foreground" : "glass"}`}>
@@ -131,45 +136,45 @@ function Assistant() {
             </div>
           ))}
           {mutation.isPending && <div className="glass inline-block rounded-2xl px-4 py-3 text-muted-foreground">Myko está pensando…</div>}
-          <div ref={endRef} />
-        </div>
+
 
         {messages.length < 3 && (
           <div className="mb-3 flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => send(s)} className="rounded-full border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-spore hover:text-foreground">{s}</button>
+              <Button key={s} type="button" variant="outline" size="sm" onClick={() => send(s)} className="h-auto whitespace-normal text-left text-xs">{s}</Button>
             ))}
           </div>
         )}
+        </div>
         <form
-          className="sticky bottom-4 flex gap-2 rounded-2xl glass p-2"
+          className="flex shrink-0 gap-2 rounded-lg border border-border bg-card p-2"
           onSubmit={(e) => { e.preventDefault(); send(input); }}
         >
-          <Button type="button" variant="ghost" size="icon" disabled={!voice.supported.listen} onClick={() => (voice.listening ? voice.stopListening() : voice.listen())} aria-label={voice.listening ? "Detener micrófono" : "Activar micrófono"}>
-            {voice.listening ? <MicOff /> : <Mic />}
+          <Button type="button" variant="ghost" size="icon" disabled={!voice.supported.listen} onClick={toggleConversation} aria-label={voice.handsFree ? "Pausar micrófono" : "Activar micrófono"} title={voice.handsFree ? "Pausar micrófono" : "Activar micrófono"}>
+            {voice.handsFree ? <MicOff /> : <Mic />}
           </Button>
           <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Pregúntale a Myko…" className="border-0 bg-transparent focus-visible:ring-0" aria-label="Mensaje para Myko" />
           <Button type="submit" size="icon" disabled={!input.trim() || mutation.isPending} aria-label="Enviar"><Send /></Button>
         </form>
       </section>
 
-      <aside className="space-y-5 lg:sticky lg:top-12 lg:self-start">
-        <div className="rounded-2xl glass p-5">
+      <aside className={`${settingsOpen ? "block" : "hidden"} absolute right-0 top-24 z-30 max-h-[70dvh] w-72 max-w-full space-y-5 overflow-y-auto rounded-lg border border-border bg-background p-4 lg:static lg:block lg:max-h-full lg:w-auto lg:border-0 lg:p-0`}>
+        <div className="border-b border-border pb-5">
           <p className="text-sm font-medium">Modo / rol</p>
           <Select value={focus} onValueChange={setFocus}>
             <SelectTrigger className="mt-2" aria-label="Modo o rol"><SelectValue /></SelectTrigger>
             <SelectContent>{FOCUS.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
           </Select>
         </div>
-        <div className="rounded-2xl glass p-5">
+        <div className="border-b border-border pb-5">
           <div className="flex justify-between text-sm"><span className="font-medium">Humor</span><span className="text-amber">{HUMOR_LABEL[humor]}</span></div>
           <Slider className="mt-4" min={0} max={2} step={1} value={[humor]} onValueChange={(v) => setHumor(v[0] ?? 1)} aria-label="Nivel de humor" />
         </div>
-        <div className="rounded-2xl glass p-5">
-          <button type="button" onClick={() => { setVoiceOn((v) => !v); voice.stopSpeaking(); }} className="flex w-full items-center justify-between text-sm">
+        <div className="border-b border-border pb-5">
+          <Button type="button" variant="ghost" aria-pressed={voiceOn} onClick={() => { setVoiceOn((v) => !v); voice.stopSpeaking(); }} className="flex w-full items-center justify-between px-0 text-sm">
             <span className="font-medium">Respuesta en voz alta</span>
             {voiceOn ? <Volume2 className="size-4 text-spore" /> : <VolumeX className="size-4 text-muted-foreground" />}
-          </button>
+          </Button>
           <p className="mt-2 text-xs text-muted-foreground">Myko solo responde desde el Vault y cita manual, versión y autor.</p>
         </div>
       </aside>

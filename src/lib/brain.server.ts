@@ -1,4 +1,4 @@
-import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
+import { generateResponse, generateChatCompletion, GatewayError } from "@lovable.dev/ai-gateway";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export async function loadBrain() {
@@ -39,7 +39,18 @@ const HUMOR = [
   "Tono muy enérgico y juguetón, chistes de hongos y metáforas del bosque, sin perder precisión.",
 ];
 
-async function json<T>(instructions: string, input: string, name: string, schema: Record<string, unknown>): Promise<T> {
+async function json<T>(instructions: string, input: string, name: string, schema: Record<string, unknown>, fast = false): Promise<T> {
+  if (fast) {
+    const res = await generateChatCompletion({
+      model: "google/gemini-3.8-flash",
+      messages: [{ role: "system", content: instructions }, { role: "user", content: input }],
+      response_format: { type: "json_schema", json_schema: { name, schema, strict: true } },
+      reasoning: { effort: "minimal" },
+    });
+    const text = res.choices[0]?.message.content;
+    if (typeof text !== "string" || !text) throw new Error("Myko returned no answer");
+    return JSON.parse(text) as T;
+  }
   const res = await generateResponse({
     model: "openai/gpt-6-astra",
     instructions,
@@ -65,7 +76,7 @@ export async function askMyko(question: string, history: { role: "user" | "assis
     ...brain.profiles.map((p) => `### PERFIL DE COLABORADOR: ${p.name} — ${p.title} (área ${p.area}, tutor ${p.tutor})\nBio: ${p.bio}\nSuperpoderes: ${p.superpowers.join("; ")}\nRitual: ${p.ritual}\nCómo colaborar: ${p.collaborate}\nHerramientas: ${p.tools.join("; ")}\nContacto: ${p.contact}`),
     `### ONBOARDING\n${brain.tasks.map((t) => `- ${t.phase}: ${t.title} — ${t.description}`).join("\n")}`,
   ].join("\n\n");
-  const instructions = `Eres Myko, el segundo cerebro de onboarding de Mycelium: un hongo vivaz que habla español, estilo asistente de voz (respuestas de 2 a 5 frases, fáciles de escuchar, sin markdown pesado). ${HUMOR[humor] ?? HUMOR[1]}
+  const instructions = `Eres Myko, el segundo cerebro de onboarding de Mycelium: un hongo vivaz que habla español, estilo asistente de voz (respuestas breves de 2 a 3 frases, fáciles de escuchar, sin markdown pesado; amplía solo cuando el usuario lo pida). ${HUMOR[humor] ?? HUMOR[1]}
 Enfoque del usuario: ${focus}.
 REGLAS ESTRICTAS:
 - Sobre Mycelium responde SOLO con hechos del VAULT de abajo. No inventes nombres, fechas, cifras ni procesos.
@@ -93,7 +104,7 @@ ${vault}`;
         },
       },
     },
-  });
+  }, true);
   if (!result.documented) {
     const q = question.trim();
     const { data: existing } = await supabaseAdmin.from("gaps").select("id,count").ilike("question", q).eq("status", "open").maybeSingle();
