@@ -6,6 +6,8 @@ import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar } fro
 import { ask } from "@/lib/brain.functions";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
+import { startsProfileInterview } from "@/lib/profile-intent";
+import { prepareChatHistory } from "@/lib/chat-history";
 import { useVoice } from "@/hooks/use-voice";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
@@ -25,12 +27,13 @@ const HUMOR_LABEL = ["Sobrio", "Vivaz", "Modo fiesta fúngica"];
 const SUGGESTIONS = ["¿Qué significa 'Vault as ground truth'?", "¿Con quién hablo antes de contactar un cliente enterprise?", "¿Qué hago en mi primera semana?", "¿Cuál es la política de vacaciones?"];
 
 function Assistant() {
+  const navigate = Route.useNavigate();
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", text: "¡Hola! Soy Myko, la red subterránea que lo conecta todo. Toca la esfera para hablarme o escríbeme abajo. ¿Por dónde empezamos?" },
   ]);
   const [input, setInput] = useState("");
   const [humor, setHumor] = useState(1);
-  const [focus, setFocus] = useState(FOCUS[0]!);
+  const [focus, setFocus] = useState(FOCUS[0] ?? "Nuevo integrante (general)");
   const [voiceOn, setVoiceOn] = useState(true);
   const qc = useQueryClient();
   const askFn = useServerFn(ask);
@@ -59,7 +62,14 @@ function Assistant() {
   const send = (text: string) => {
     const q = text.trim();
     if (!q || mutation.isPending) return;
-    const history = messages.map((m) => ({ role: m.role, text: m.text }));
+    if (needsProfile || startsProfileInterview(q)) {
+      voice.stopListening();
+      voice.stopSpeaking();
+      void navigate({ to: "/perfil", search: { nuevo: true } });
+      return;
+    }
+    voice.stopSpeaking();
+    const history = prepareChatHistory(messages);
     setMessages((m) => [...m, { role: "user", text: q }]);
     setInput("");
     mutation.mutate({ data: { question: q, history, humor, focus } });
@@ -89,12 +99,13 @@ function Assistant() {
           </p>
         </div>
 
-        {needsProfile && (
-          <Link to="/perfil" className="glass flex items-center gap-3 rounded-2xl border border-spore/40 p-4 transition-colors hover:border-spore">
-            <UserRound className="size-5 shrink-0 text-spore" />
-            <span className="min-w-0 text-sm"><span className="font-medium">Primero lo primero: activemos tu perfil.</span> <span className="text-muted-foreground">Un minuto, empezando por tu nombre, para que la red te conozca.</span></span>
-          </Link>
-        )}
+        <div className="flex justify-start">
+          <Button asChild variant="outline">
+            <Link to="/perfil" search={{ nuevo: true }} onClick={() => voice.stopSpeaking()}>
+              <UserRound className="size-4" /> Activar mi perfil
+            </Link>
+          </Button>
+        </div>
         <div className="flex-1 space-y-4 py-4">
           {messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>

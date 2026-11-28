@@ -36,3 +36,5 @@ use the editor.
 - Every doc/role save writes a changelog row with author and reason; docs bump version. Why: bi-temporal rule lineage, nothing is deleted.
 - Voice: listening uses browser Web Speech Recognition; Myko speaks with AI neural TTS (speakText server fn, Gemini TTS voice Aoede) and falls back to browser speech synthesis on failure. Why: user asked for ultra-realistic human voice.
 - Collaborator profiles (src/routes/perfil.tsx) come from a scripted step-by-step interview, not the AI; saving writes a changelog row and completes the "Activa tu perfil de colaborador" task. Why: activation must be first, fast and deterministic.
+- The assistant hands profile-creation intent to /perfil with nuevo=true, even when shared demo profiles exist. Why: general AI chat cannot save profiles and must not conduct a dead-end interview.
+- Assistant request history uses shared validation limits from src/lib/chat-history.ts, while the UI retains all messages. Why: long conversations must not fail the server validator.

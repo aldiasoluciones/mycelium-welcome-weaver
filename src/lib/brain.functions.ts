@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { MAX_CHAT_HISTORY, MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-history";
 
 export const getBrain = createServerFn({ method: "GET" }).handler(async () => {
   const { loadBrain } = await import("./brain.server");
@@ -10,7 +11,7 @@ export const ask = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
       question: z.string().min(1).max(1000),
-      history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) })).max(20),
+      history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(MAX_CHAT_MESSAGE_LENGTH) })).max(MAX_CHAT_HISTORY),
       humor: z.number().int().min(0).max(2),
       focus: z.string().max(200),
     }).parse(d),

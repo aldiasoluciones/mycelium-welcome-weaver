@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/perfil")({
   head: () => seo("Mi Perfil de Colaborador", "Activa tu perfil en Mycelium con una entrevista viva junto a Myko."),
+  validateSearch: (search: Record<string, unknown>): { nuevo?: boolean } =>
+    search["nuevo"] === true || search["nuevo"] === "true" ? { nuevo: true } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(brainQuery),
   component: Perfil,
 });
@@ -39,13 +41,14 @@ const STEPS: { key: Key; ask: (p: P) => string; chips?: string[]; list?: boolean
 type Msg = { who: "myko" | "you"; text: string };
 
 function Perfil() {
+  const { nuevo } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
   const existing = data.profiles[0];
   const [p, setP] = useState<P>(EMPTY);
   const [step, setStep] = useState(0);
-  const [msgs, setMsgs] = useState<Msg[]>([{ who: "myko", text: STEPS[0]!.ask(EMPTY) }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ who: "myko", text: STEPS[0]?.ask(EMPTY) ?? "¿Cómo te llamas?" }]);
   const [input, setInput] = useState("");
-  const [redo, setRedo] = useState(false);
+  const [redo, setRedo] = useState(nuevo === true);
   const qc = useQueryClient();
   const save = useServerFn(saveProfile);
   const endRef = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ function Perfil() {
     const n = step + 1;
     setStep(n);
     if (n < STEPS.length) {
-      const q = STEPS[n]!.ask(next);
+      const q = STEPS[n]?.ask(next) ?? "";
       out.push({ who: "myko", text: q });
       voice.speak(q);
     } else m.mutate(next);

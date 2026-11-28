@@ -25,7 +25,21 @@ export function useVoice(onFinal: (text: string) => void) {
     const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     setSupported({ listen: !!Ctor, speak: "speechSynthesis" in window });
-    if (!Ctor) return;
+    const cleanup = () => {
+      turn.current++;
+      const rec = recRef.current;
+      if (rec) {
+        rec.onresult = null;
+        rec.onend = null;
+        rec.onerror = null;
+        rec.stop();
+      }
+      recRef.current = null;
+      window.speechSynthesis?.cancel();
+      audioRef.current?.pause();
+      audioRef.current = null;
+    };
+    if (!Ctor) return cleanup;
     const rec = new Ctor();
     rec.lang = "es-ES";
     rec.interimResults = true;
@@ -45,7 +59,7 @@ export function useVoice(onFinal: (text: string) => void) {
     rec.onend = () => { setListening(false); setInterim(""); };
     rec.onerror = () => { setListening(false); };
     recRef.current = rec;
-    return () => { rec.stop(); window.speechSynthesis?.cancel(); audioRef.current?.pause(); };
+    return cleanup;
   }, []);
 
   const listen = useCallback(() => {
