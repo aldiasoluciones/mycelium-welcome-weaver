@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AsistenteRouteImport } from './routes/asistente'
 import { Route as BitacoraRouteImport } from './routes/bitacora'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RolesRouteImport } from './routes/roles'
 import { Route as RutaRouteImport } from './routes/ruta'
 import { Route as SimuladorRouteImport } from './routes/simulador'
@@ -30,6 +31,11 @@ const AsistenteRoute = AsistenteRouteImport.update({
 const BitacoraRoute = BitacoraRouteImport.update({
   id: '/bitacora',
   path: '/bitacora',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RolesRoute = RolesRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/perfil': typeof PerfilRoute
   '/roles': typeof RolesRoute
   '/ruta': typeof RutaRoute
   '/simulador': typeof SimuladorRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/perfil': typeof PerfilRoute
   '/roles': typeof RolesRoute
   '/ruta': typeof RutaRoute
   '/simulador': typeof SimuladorRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/perfil': typeof PerfilRoute
   '/roles': typeof RolesRoute
   '/ruta': typeof RutaRoute
   '/simulador': typeof SimuladorRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/perfil'
     | '/roles'
     | '/ruta'
     | '/simulador'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/perfil'
     | '/roles'
     | '/ruta'
     | '/simulador'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/perfil'
     | '/roles'
     | '/ruta'
     | '/simulador'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AsistenteRoute: typeof AsistenteRoute
   BitacoraRoute: typeof BitacoraRoute
+  PerfilRoute: typeof PerfilRoute
   RolesRoute: typeof RolesRoute
   RutaRoute: typeof RutaRoute
   SimuladorRoute: typeof SimuladorRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/bitacora'
       fullPath: '/bitacora'
       preLoaderRoute: typeof BitacoraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roles': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AsistenteRoute: AsistenteRoute,
   BitacoraRoute: BitacoraRoute,
+  PerfilRoute: PerfilRoute,
   RolesRoute: RolesRoute,
   RutaRoute: RutaRoute,
   SimuladorRoute: SimuladorRoute,

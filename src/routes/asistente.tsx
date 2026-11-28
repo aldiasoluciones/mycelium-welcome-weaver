@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, Send, Volume2, VolumeX, BookMarked, Radar } from "lucide-react";
+import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar } from "lucide-react";
 import { ask } from "@/lib/brain.functions";
+import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
 import { useVoice } from "@/hooks/use-voice";
 import { Orb, type OrbState } from "@/components/brain/Orb";
@@ -34,6 +35,8 @@ function Assistant() {
   const qc = useQueryClient();
   const askFn = useServerFn(ask);
   const endRef = useRef<HTMLDivElement>(null);
+  const brain = useQuery(brainQuery);
+  const needsProfile = brain.data ? brain.data.profiles.length === 0 : false;
 
   const mutation = useMutation({
     mutationFn: askFn,
@@ -83,6 +86,12 @@ function Assistant() {
           </p>
         </div>
 
+        {needsProfile && (
+          <Link to="/perfil" className="glass flex items-center gap-3 rounded-2xl border border-spore/40 p-4 transition-colors hover:border-spore">
+            <UserRound className="size-5 shrink-0 text-spore" />
+            <span className="min-w-0 text-sm"><span className="font-medium">Primero lo primero: activemos tu perfil.</span> <span className="text-muted-foreground">Una entrevista viva de 2 minutos para que la red te conozca.</span></span>
+          </Link>
+        )}
         <div className="flex-1 space-y-4 py-4">
           {messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>

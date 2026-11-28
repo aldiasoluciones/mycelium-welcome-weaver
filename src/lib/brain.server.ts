@@ -2,15 +2,16 @@ import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export async function loadBrain() {
-  const [roles, docs, changelog, gaps, tasks, milestones] = await Promise.all([
+  const [roles, docs, changelog, gaps, tasks, milestones, profiles] = await Promise.all([
     supabaseAdmin.from("roles").select("*").order("name"),
     supabaseAdmin.from("docs").select("*").order("title"),
     supabaseAdmin.from("changelog").select("*").order("created_at", { ascending: false }).limit(200),
     supabaseAdmin.from("gaps").select("*").order("count", { ascending: false }),
     supabaseAdmin.from("onboarding_tasks").select("*").order("sort"),
     supabaseAdmin.from("milestones").select("*").order("sort"),
+    supabaseAdmin.from("collaborator_profiles").select("*").order("created_at", { ascending: false }),
   ]);
-  for (const r of [roles, docs, changelog, gaps, tasks, milestones]) if (r.error) throw new Error(r.error.message);
+  for (const r of [roles, docs, changelog, gaps, tasks, milestones, profiles]) if (r.error) throw new Error(r.error.message);
   return {
     roles: roles.data ?? [],
     docs: docs.data ?? [],
@@ -18,6 +19,7 @@ export async function loadBrain() {
     gaps: gaps.data ?? [],
     tasks: tasks.data ?? [],
     milestones: milestones.data ?? [],
+    profiles: profiles.data ?? [],
   };
 }
 
@@ -60,6 +62,7 @@ export async function askMyko(question: string, history: { role: "user" | "assis
     ...brain.docs.map((d) => `### MANUAL: ${d.title} (v${d.version}, autor: ${d.author}, categoría: ${d.category})\n${d.content}`),
     ...brain.roles.map((r) => `### ROL: ${r.name} — ${r.title} (área ${r.area}${r.agent ? `, agente ${r.agent}` : ""})\nResumen: ${r.summary}\nResponsabilidades: ${r.responsibilities.join("; ")}\nEntregables: ${r.deliverables.join("; ")}\nHerramientas: ${r.tools.join("; ")}\nCómo colaborar: ${r.collaborate}\nContacto: ${r.contact}`),
     `### HOJA DE RUTA\n${brain.milestones.map((m) => `- ${m.title} (${m.period}, ${m.status}): ${m.description}`).join("\n")}`,
+    ...brain.profiles.map((p) => `### PERFIL DE COLABORADOR: ${p.name} — ${p.title} (área ${p.area}, tutor ${p.tutor})\nBio: ${p.bio}\nSuperpoderes: ${p.superpowers.join("; ")}\nRitual: ${p.ritual}\nCómo colaborar: ${p.collaborate}\nHerramientas: ${p.tools.join("; ")}\nContacto: ${p.contact}`),
     `### ONBOARDING\n${brain.tasks.map((t) => `- ${t.phase}: ${t.title} — ${t.description}`).join("\n")}`,
   ].join("\n\n");
   const instructions = `Eres Myko, el segundo cerebro de onboarding de Mycelium: un hongo vivaz que habla español, estilo asistente de voz (respuestas de 2 a 5 frases, fáciles de escuchar, sin markdown pesado). ${HUMOR[humor] ?? HUMOR[1]}

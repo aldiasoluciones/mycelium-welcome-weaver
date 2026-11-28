@@ -105,3 +105,20 @@ export const resolveGap = createServerFn({ method: "POST" })
     if (r.error) throw new Error(r.error.message);
     return { ok: true };
   });
+
+export const saveProfile = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      name: z.string().min(1).max(120), title: z.string().max(120), area: z.string().max(60), avatar: z.string().max(16), vibe: z.string().max(200),
+      bio: z.string().max(1000), superpowers: z.array(z.string().max(100)).max(10), ritual: z.string().max(500), collaborate: z.string().max(500),
+      tools: z.array(z.string().max(100)).max(15), contact: z.string().max(200), tutor: z.string().max(60),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ins = await supabaseAdmin.from("collaborator_profiles").insert(data).select("id").single();
+    if (ins.error) throw new Error(ins.error.message);
+    await supabaseAdmin.from("changelog").insert({ entity_type: "profile", entity_id: ins.data.id, entity_title: `${data.name} — ${data.title}`, author: data.name, reason: "Nuevo nodo en la red: perfil activado con Myko" });
+    await supabaseAdmin.from("onboarding_tasks").update({ done: true }).eq("title", "Activa tu perfil de colaborador");
+    return { id: ins.data.id };
+  });

@@ -47,6 +47,60 @@ export type Database = {
         }
         Relationships: []
       }
+      collaborator_profiles: {
+        Row: {
+          area: string
+          avatar: string
+          bio: string
+          collaborate: string
+          contact: string
+          created_at: string
+          id: string
+          name: string
+          ritual: string
+          superpowers: string[]
+          title: string
+          tools: string[]
+          tutor: string
+          updated_at: string
+          vibe: string
+        }
+        Insert: {
+          area?: string
+          avatar?: string
+          bio?: string
+          collaborate?: string
+          contact?: string
+          created_at?: string
+          id?: string
+          name: string
+          ritual?: string
+          superpowers?: string[]
+          title?: string
+          tools?: string[]
+          tutor?: string
+          updated_at?: string
+          vibe?: string
+        }
+        Update: {
+          area?: string
+          avatar?: string
+          bio?: string
+          collaborate?: string
+          contact?: string
+          created_at?: string
+          id?: string
+          name?: string
+          ritual?: string
+          superpowers?: string[]
+          title?: string
+          tools?: string[]
+          tutor?: string
+          updated_at?: string
+          vibe?: string
+        }
+        Relationships: []
+      }
       docs: {
         Row: {
           author: string
