@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Mycelium onboarding brain
+- All database access goes through server functions in src/lib/brain.functions.ts using the admin client; tables have RLS on with no public policies. Why: no sign-in in the demo, so the browser never touches tables directly.
+- One shared query key ["brain"] (src/lib/brain-query.ts) holds every table; every save invalidates it. Why: Myko must know edits on the very next question.
+- Myko answers only from Vault rows injected into the prompt, with a strict JSON schema (answer, sources, documented, contact); undocumented questions are logged in gaps. Why: deterministic, cited, no hallucinations.
+- Every doc/role save writes a changelog row with author and reason; docs bump version. Why: bi-temporal rule lineage, nothing is deleted.
+- Voice uses the browser Web Speech APIs (src/hooks/use-voice.ts), not a paid live session. Why: user asked for Web Speech Recognition and Speech Synthesis.

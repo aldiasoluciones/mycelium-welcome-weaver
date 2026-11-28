@@ -1,0 +1,107 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const getBrain = createServerFn({ method: "GET" }).handler(async () => {
+  const { loadBrain } = await import("./brain.server");
+  return loadBrain();
+});
+
+export const ask = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      question: z.string().min(1).max(1000),
+      history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) })).max(20),
+      humor: z.number().int().min(0).max(2),
+      focus: z.string().max(200),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { askMyko, friendlyAiError } = await import("./brain.server");
+    try {
+      return { ok: true as const, result: await askMyko(data.question, data.history, data.humor, data.focus) };
+    } catch (e) {
+      return { ok: false as const, error: friendlyAiError(e) };
+    }
+  });
+
+export const sparTurn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      scenario: z.string().max(500),
+      role: z.string().max(200),
+      humor: z.number().int().min(0).max(2),
+      transcript: z.array(z.object({ who: z.enum(["myko", "you"]), text: z.string().max(3000) })).max(30),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { spar, friendlyAiError } = await import("./brain.server");
+    try {
+      return { ok: true as const, result: await spar(data.scenario, data.role, data.transcript, data.humor) };
+    } catch (e) {
+      return { ok: false as const, error: friendlyAiError(e) };
+    }
+  });
+
+const meta = { author: z.string().min(1).max(100), reason: z.string().min(1).max(500) };
+
+export const saveDoc = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ id: z.string().uuid().optional(), title: z.string().min(1).max(200), category: z.string().min(1).max(60), content: z.string().max(50000), ...meta }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let id = data.id;
+    let version = 1;
+    if (id) {
+      const { data: cur, error } = await supabaseAdmin.from("docs").select("version").eq("id", id).single();
+      if (error) throw new Error(error.message);
+      version = cur.version + 1;
+      const u = await supabaseAdmin.from("docs").update({ title: data.title, category: data.category, content: data.content, version, author: data.author, updated_at: new Date().toISOString() }).eq("id", id);
+      if (u.error) throw new Error(u.error.message);
+    } else {
+      const ins = await supabaseAdmin.from("docs").insert({ title: data.title, category: data.category, content: data.content, author: data.author }).select("id").single();
+      if (ins.error) throw new Error(ins.error.message);
+      id = ins.data.id;
+    }
+    await supabaseAdmin.from("changelog").insert({ entity_type: "doc", entity_id: id, entity_title: data.title, author: data.author, reason: data.reason, version });
+    return { id, version };
+  });
+
+export const saveRole = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      id: z.string().uuid().optional(),
+      name: z.string().min(1).max(120), title: z.string().min(1).max(120), area: z.string().max(60), agent: z.string().max(60),
+      summary: z.string().max(2000), responsibilities: z.array(z.string().max(300)).max(30), deliverables: z.array(z.string().max(300)).max(30),
+      tools: z.array(z.string().max(100)).max(30), collaborate: z.string().max(2000), contact: z.string().max(200), ...meta,
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { id, author, reason, ...row } = data;
+    const payload = { ...row, agent: row.agent || null, updated_at: new Date().toISOString() };
+    const res = id
+      ? await supabaseAdmin.from("roles").update(payload).eq("id", id).select("id").single()
+      : await supabaseAdmin.from("roles").insert(payload).select("id").single();
+    if (res.error) throw new Error(res.error.message);
+    await supabaseAdmin.from("changelog").insert({ entity_type: "role", entity_id: res.data.id, entity_title: `${data.name} — ${data.title}`, author, reason });
+    return { id: res.data.id };
+  });
+
+export const toggleTask = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid(), done: z.boolean() }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const r = await supabaseAdmin.from("onboarding_tasks").update({ done: data.done }).eq("id", data.id);
+    if (r.error) throw new Error(r.error.message);
+    return { ok: true };
+  });
+
+export const resolveGap = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const r = await supabaseAdmin.from("gaps").update({ status: "resolved" }).eq("id", data.id);
+    if (r.error) throw new Error(r.error.message);
+    return { ok: true };
+  });
