@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppSidebar } from "@/components/brain/AppSidebar";
 import { Toaster } from "@/components/ui/sonner";
+import { SensoryProvider } from "@/hooks/use-sensory";
+import { SensoryButton, SensorySettings } from "@/components/brain/SensorySettings";
 
 function NotFoundComponent() {
   return (
@@ -128,14 +130,18 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SensoryProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col md:flex-row">
         <AppSidebar />
         <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-12">
+          <div className="mb-4 flex justify-end"><SensoryButton compact /></div>
           <Outlet />
         </main>
       </div>
       <Toaster />
+      <SensorySettings />
+      </SensoryProvider>
     </QueryClientProvider>
   );
 }

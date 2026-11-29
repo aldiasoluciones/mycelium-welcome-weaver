@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -6,11 +7,11 @@ export function Orb({ state, size = 220, onClick }: { state: OrbState; size?: nu
   const active = state !== "idle";
   const color = state === "listening" ? "var(--amber)" : state === "thinking" ? "var(--moss)" : "var(--spore)";
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       onClick={onClick}
       aria-label={state === "listening" ? "Detener escucha" : "Hablar con Myko"}
-      className="relative grid place-items-center rounded-full outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+      className="relative grid shrink-0 place-items-center rounded-full p-0 hover:bg-transparent outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
       style={{ width: size, height: size }}
     >
       {active &&
@@ -18,7 +19,7 @@ export function Orb({ state, size = 220, onClick }: { state: OrbState; size?: nu
           <span key={d} className="absolute inset-0 rounded-full border animate-pulse-ring" style={{ borderColor: color, animationDelay: `${d}s` }} />
         ))}
       <span
-        className={cn("absolute inset-[8%] rounded-full animate-drift", state === "thinking" && "[animation-duration:4s]")}
+        className={cn("sensory-orb-glow absolute inset-[8%] rounded-full animate-drift", state === "thinking" && "[animation-duration:4s]")}
         style={{
           background: `conic-gradient(from 0deg, ${color}, var(--moss), var(--amber), ${color})`,
           filter: "blur(18px)",
@@ -26,7 +27,7 @@ export function Orb({ state, size = 220, onClick }: { state: OrbState; size?: nu
         }}
       />
       <span
-        className={cn("absolute inset-[16%] rounded-full animate-breathe", state === "speaking" && "[animation-duration:0.7s]", state === "listening" && "[animation-duration:1.2s]")}
+        className={cn("sensory-orb-core absolute inset-[16%] rounded-full animate-breathe", state === "speaking" && "[animation-duration:0.7s]", state === "listening" && "[animation-duration:1.2s]")}
         style={{
           background: `radial-gradient(circle at 35% 30%, var(--foreground), ${color} 35%, var(--moss) 70%, var(--background) 100%)`,
           boxShadow: `0 0 60px -4px ${color}`,
@@ -37,6 +38,6 @@ export function Orb({ state, size = 220, onClick }: { state: OrbState; size?: nu
           <path key={i} d={`M50 50 Q ${50 + 30 * Math.cos(i)} ${50 + 30 * Math.sin(i * 1.7)} ${50 + 46 * Math.cos(i * 0.7)} ${50 + 46 * Math.sin(i * 0.7)}`} stroke="var(--foreground)" strokeWidth="0.6" fill="none" />
         ))}
       </svg>
-    </button>
+    </Button>
   );
 }

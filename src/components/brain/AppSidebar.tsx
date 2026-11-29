@@ -29,10 +29,10 @@ export function AppSidebar() {
               key={to}
               to={to}
               aria-current={selected ? "page" : undefined}
-              className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-sidebar-accent hover:text-foreground md:flex-none md:justify-start md:px-4 ${selected ? "bg-sidebar-accent text-foreground" : "text-muted-foreground"}`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-sm transition-colors hover:bg-sidebar-accent hover:text-foreground sm:flex-row sm:gap-2 sm:px-3 md:flex-none md:justify-start md:px-4 ${selected ? "bg-sidebar-accent text-foreground" : "text-muted-foreground"}`}
             >
               <Icon className="size-[18px] shrink-0" />
-              <span className="truncate">{label}</span>
+              <span className="text-center md:text-left">{label}</span>
             </Link>
           );
         })}

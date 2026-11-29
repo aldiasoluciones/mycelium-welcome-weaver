@@ -9,6 +9,7 @@ import { seo } from "@/lib/seo";
 import { startsProfileInterview } from "@/lib/profile-intent";
 import { prepareChatHistory } from "@/lib/chat-history";
 import { useVoice } from "@/hooks/use-voice";
+import { useSensory } from "@/hooks/use-sensory";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ const HUMOR_LABEL = ["Sobrio", "Vivaz", "Modo fiesta fúngica"];
 const SUGGESTIONS = ["¿Qué significa 'Vault as ground truth'?", "¿Con quién hablo antes de contactar un cliente enterprise?", "¿Qué hago en mi primera semana?", "¿Cuál es la política de vacaciones?"];
 
 function Assistant() {
+  const { audioAllowed, reducedMotion } = useSensory();
   const navigate = Route.useNavigate();
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", text: "¡Hola! Soy Myko, la red subterránea que lo conecta todo. ¿Activamos tu perfil o exploramos el Vault?" },
@@ -54,7 +56,7 @@ function Assistant() {
       }
       const r = res.result;
       setMessages((m) => [...m, { role: "assistant", text: r.answer, sources: r.sources, ...(r.documented ? {} : { gap: r.contact }) }]);
-      if (voiceOn) voice.speak(r.answer);
+      if (voiceOn && audioAllowed) voice.speak(r.answer);
       if (!r.documented) void qc.invalidateQueries({ queryKey: ["brain"] });
     },
     onError: () => setMessages((m) => [...m, { role: "assistant", text: "Uy, se me enredaron las hifas. Intenta de nuevo." }]),
@@ -80,15 +82,15 @@ function Assistant() {
   const voice = useVoice(send, mutation.isPending);
   useEffect(() => {
     const pane = messagesRef.current;
-    pane?.scrollTo({ top: pane.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }, [messages, mutation.isPending]);
+    pane?.scrollTo({ top: pane.scrollHeight, behavior: reducedMotion ? "instant" : "smooth" });
+  }, [messages, mutation.isPending, reducedMotion]);
 
   const state: OrbState = voice.listening ? "listening" : (mutation.isPending || voice.preparing) ? "thinking" : voice.speaking ? "speaking" : "idle";
   const status = voice.error || (voice.preparing ? "Preparando la voz…" : { idle: voice.handsFree ? "Seguimos conversando" : "Myko está listo", listening: "Te escucho…", thinking: "Buscando en el Vault…", speaking: "Myko está hablando" }[state]);
   const toggleConversation = () => voice.handsFree ? voice.pauseConversation() : voice.startConversation();
 
   return (
-    <div className="relative mx-auto grid h-[calc(100dvh-7.25rem)] min-h-80 max-w-6xl gap-6 md:h-[calc(100dvh-6rem)] lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="relative mx-auto grid h-[calc(100dvh-11rem)] min-h-80 max-w-6xl gap-6 md:h-[calc(100dvh-10rem)] lg:grid-cols-[minmax(0,1fr)_280px]">
       <section className="flex min-h-0 min-w-0 flex-col">
         <header className="flex shrink-0 items-center gap-3 border-b border-border pb-3">
           <div className="shrink-0"><Orb state={state} size={72} onClick={toggleConversation} /></div>
@@ -178,10 +180,11 @@ function Assistant() {
           <Slider className="mt-4" min={0} max={2} step={1} value={[humor]} onValueChange={(v) => setHumor(v[0] ?? 1)} aria-label="Nivel de humor" />
         </div>
         <div className="border-b border-border pb-5">
-          <Button type="button" variant="ghost" aria-pressed={voiceOn} onClick={() => { setVoiceOn((v) => !v); voice.stopSpeaking(); }} className="flex w-full items-center justify-between px-0 text-sm">
+          <Button type="button" variant="ghost" disabled={!audioAllowed} aria-pressed={voiceOn && audioAllowed} onClick={() => { setVoiceOn((v) => !v); voice.stopSpeaking(); }} className="flex w-full items-center justify-between px-0 text-sm">
             <span className="font-medium">Respuesta en voz alta</span>
-            {voiceOn ? <Volume2 className="size-4 text-spore" /> : <VolumeX className="size-4 text-muted-foreground" />}
+            {voiceOn && audioAllowed ? <Volume2 className="size-4 text-spore" /> : <VolumeX className="size-4 text-muted-foreground" />}
           </Button>
+          {!audioAllowed && <p className="mt-2 text-xs text-muted-foreground">Audio desactivado por tu sintonía sensorial.</p>}
           <p className="mt-2 text-xs text-muted-foreground">Myko solo responde desde el Vault y cita manual, versión y autor.</p>
         </div>
       </aside>

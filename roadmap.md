@@ -22,3 +22,9 @@
 # Activación express del perfil
 - [x] Reducir la entrevista de diez preguntas a cuatro pasos con selección múltiple.
 - [x] Verificar activación completa, guardado inmediato y controles en móvil y escritorio.
+
+# Sintonía Sensorial · Paso 1
+- [x] Añadir cuatro modos globales, selector accesible y tamaño de texto.
+- [x] Aplicar movimiento reducido, contraste reforzado y silencio real a Myko.
+- [x] Guardar preferencias locales y ofrecer acceso desde el perfil y la cabecera.
+- [x] Verificar teclado, foco restaurado, persistencia, respuesta real citada sin voz y vistas móvil/escritorio; 20 pruebas correctas.

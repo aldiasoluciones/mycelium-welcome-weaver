@@ -181,3 +181,58 @@ body {
   .pulse-card { transition: none; }
   .pulse-card:hover { transform: none; }
 }
+
+/* Sensory preferences are global, including portalled dialogs. */
+html { letter-spacing: 0; }
+html[data-text-size="large"] { font-size: 18px; }
+html[data-text-size="larger"] { font-size: 20px; }
+html[data-sensory="contrast"] {
+  --background: oklch(0.10 0 0);
+  --foreground: oklch(0.99 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.86 0.08 165);
+  --primary-foreground: var(--background);
+  --secondary: oklch(0.23 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.87 0 0);
+  --accent: oklch(0.88 0.12 90);
+  --accent-foreground: var(--background);
+  --spore: var(--primary);
+  --moss: oklch(0.82 0.10 145);
+  --amber: var(--accent);
+  --border: oklch(0.72 0 0);
+  --input: var(--border);
+  --ring: var(--accent);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-border: var(--border);
+}
+html[data-sensory="calm"] body,
+html[data-sensory="contrast"] body { background-image: none; }
+html[data-sensory="calm"] *,
+html[data-sensory="contrast"] * { box-shadow: none !important; }
+html[data-sensory="calm"] .glass,
+html[data-sensory="contrast"] .glass { background: var(--card); backdrop-filter: none; }
+html[data-sensory="calm"] .sensory-orb-glow { display: none; }
+html[data-sensory="calm"] .sensory-orb-core,
+html[data-sensory="contrast"] .sensory-orb-core { background: var(--spore) !important; box-shadow: none !important; }
+html[data-sensory="contrast"] :focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
+html[data-sensory] button,
+html[data-sensory] [role="button"] { min-height: 44px; }
+html[data-sensory] button:has(> svg:only-child) { min-width: 44px; }
+html[data-sensory] [role="radio"] { min-height: 20px; }
+html[data-sensory] .tracking-wider,
+html[data-sensory] [class*="tracking-"] { letter-spacing: 0; }
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-reduced-motion="true"] .pulse-card:hover { transform: none; }
+html[data-reduced-motion="true"] .pulse-filament { stroke-dasharray: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

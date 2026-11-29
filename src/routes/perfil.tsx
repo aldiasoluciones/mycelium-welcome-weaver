@@ -7,6 +7,8 @@ import { brainQuery } from "@/lib/brain-query";
 import { saveProfile } from "@/lib/brain.functions";
 import { seo } from "@/lib/seo";
 import { useVoice } from "@/hooks/use-voice";
+import { useSensory } from "@/hooks/use-sensory";
+import { SensoryButton } from "@/components/brain/SensorySettings";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +56,7 @@ function identityFromSpeech(text: string, current: ProfileDraft): ProfileDraft {
 }
 
 function Perfil() {
+  const { reducedMotion } = useSensory();
   const { nuevo } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
   const existing = data.profiles[0];
@@ -121,8 +124,8 @@ function Perfil() {
   const voice = useVoice(handleVoice);
   useEffect(() => {
     const pane = messagesRef.current;
-    if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: "smooth" });
-  }, [msgs]);
+    if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: reducedMotion ? "instant" : "smooth" });
+  }, [msgs, reducedMotion]);
 
   if (existing && !redo && step === 0) {
     return (
@@ -271,6 +274,7 @@ function Header() {
       <p className="text-xs uppercase tracking-[0.2em] text-spore">Tu nodo en la red</p>
       <h1 className="mt-2 font-display text-3xl md:text-5xl">Activa tu perfil</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Cuatro pasos, menos de un minuto. Myko construye tu carta profesional y humana mientras eliges.</p>
+      <div className="mt-3"><SensoryButton /></div>
     </header>
   );
 }

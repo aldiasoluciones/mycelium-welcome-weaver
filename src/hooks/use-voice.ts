@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { speakText } from "@/lib/brain.functions";
 import { speechChunks } from "@/lib/speech-chunks";
+import { useSensory } from "@/hooks/use-sensory";
 
 type Rec = {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -11,6 +12,9 @@ type Rec = {
 };
 
 export function useVoice(onFinal: (text: string) => void, busy = false) {
+  const { audioAllowed } = useSensory();
+  const audioAllowedRef = useRef(audioAllowed);
+  audioAllowedRef.current = audioAllowed;
   const [supported, setSupported] = useState({ listen: false, speak: false });
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -124,6 +128,10 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
     stopSpeaking();
   }, [stopListening, stopSpeaking]);
 
+  useEffect(() => {
+    if (!audioAllowed) pauseConversation();
+  }, [audioAllowed, pauseConversation]);
+
   const startConversation = useCallback(() => {
     if (!recRef.current) return;
     setHandsFree(true);
@@ -147,6 +155,7 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
   }), []);
 
   const speak = useCallback(async (text: string) => {
+    if (!audioAllowedRef.current) return;
     const chunks = speechChunks(text);
     if (!chunks.length) return;
     const id = ++turn.current;

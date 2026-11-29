@@ -1,0 +1,56 @@
+import { useId } from "react";
+import { Accessibility, Check, Eye, Leaf, Sparkles, VolumeX } from "lucide-react";
+import { useSensory } from "@/hooks/use-sensory";
+import { DEFAULT_SENSORY, SENSORY_MODES, type TextSize } from "@/lib/sensory";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
+const ICONS = { standard: Sparkles, calm: Leaf, contrast: Eye, visual: VolumeX };
+
+export function SensoryButton({ compact = false }: { compact?: boolean }) {
+  const { preferences, setOpen } = useSensory();
+  const mode = SENSORY_MODES.find((item) => item.id === preferences.mode);
+  return <Button type="button" variant="outline" className="min-h-11 max-w-full whitespace-normal" onClick={() => setOpen(true)} aria-label="Ajustar sintonía sensorial y accesibilidad" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" title={mode?.name}>
+    <Accessibility className="shrink-0" /><span>{compact ? "Sintonía sensorial" : `Sintonía sensorial · ${mode?.name}`}</span>
+  </Button>;
+}
+
+export function SensorySettings() {
+  const { preferences, update, open, setOpen, restoreFocus, storageAvailable } = useSensory();
+  const id = useId();
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }} className="max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg p-5 sm:p-6">
+      <DialogHeader className="pr-7 text-left">
+        <DialogTitle className="font-display text-2xl">Sintonía sensorial</DialogTitle>
+        <DialogDescription>Tu forma de conectar con la red.</DialogDescription>
+      </DialogHeader>
+      <RadioGroup value={preferences.mode} onValueChange={(value) => {
+        const mode = SENSORY_MODES.find((item) => item.id === value);
+        if (mode) update({ ...preferences, mode: mode.id });
+      }} aria-label="Modo sensorial" className="gap-2">
+        {SENSORY_MODES.map((mode) => {
+          const Icon = ICONS[mode.id];
+          return <label key={mode.id} htmlFor={`${id}-${mode.id}`} className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-3 ${preferences.mode === mode.id ? "border-primary bg-secondary" : "border-border"}`}>
+            <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <span className="min-w-0 flex-1"><span id={`${id}-${mode.id}-name`} className="block text-sm font-medium">{mode.name}</span><span id={`${id}-${mode.id}-detail`} className="mt-1 block text-xs leading-relaxed text-muted-foreground">{mode.detail}</span></span>
+            <RadioGroupItem id={`${id}-${mode.id}`} value={mode.id} aria-labelledby={`${id}-${mode.id}-name`} aria-describedby={`${id}-${mode.id}-detail`} className="size-5 shrink-0" />
+          </label>;
+        })}
+      </RadioGroup>
+      <fieldset className="min-w-0 border-t border-border pt-3">
+        <legend className="pr-3 text-sm font-medium">Tamaño de texto</legend>
+        <RadioGroup aria-label="Tamaño de texto" value={preferences.textSize} onValueChange={(value) => {
+          if (value === "normal" || value === "large" || value === "larger") update({ ...preferences, textSize: value });
+        }} className="flex flex-wrap gap-2">
+          {([["normal", "Normal"], ["large", "Grande"], ["larger", "Extra grande"]] satisfies [TextSize, string][]).map(([value, label]) => <label key={value} htmlFor={`${id}-${value}`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"><RadioGroupItem id={`${id}-${value}`} value={value} />{label}</label>)}
+        </RadioGroup>
+      </fieldset>
+      <p role="status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><Check className="size-4 shrink-0 text-primary" />{storageAvailable ? "Preferencias guardadas solo en este navegador. No se comparten con el equipo." : "Preferencias aplicadas en esta sesión. Este navegador no permite guardarlas."}</p>
+      <div className="flex flex-wrap justify-between gap-2">
+        <Button type="button" variant="ghost" className="min-h-11" onClick={() => update(DEFAULT_SENSORY)}>Restablecer</Button>
+        <DialogClose asChild><Button type="button" className="min-h-11">Listo <Check /></Button></DialogClose>
+      </div>
+    </DialogContent>
+  </Dialog>;
+}
