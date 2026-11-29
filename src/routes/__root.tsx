@@ -16,6 +16,7 @@ import { AppSidebar } from "@/components/brain/AppSidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { SensoryProvider } from "@/hooks/use-sensory";
 import { SensoryButton, SensorySettings } from "@/components/brain/SensorySettings";
+import { AnnouncementsProvider } from "@/hooks/use-announcements";
 
 function NotFoundComponent() {
   return (
@@ -102,6 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -130,7 +132,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SensoryProvider>
+      <AnnouncementsProvider><SensoryProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col md:flex-row">
         <AppSidebar />
@@ -141,7 +143,7 @@ function RootComponent() {
       </div>
       <Toaster />
       <SensorySettings />
-      </SensoryProvider>
+      </SensoryProvider></AnnouncementsProvider>
     </QueryClientProvider>
   );
 }

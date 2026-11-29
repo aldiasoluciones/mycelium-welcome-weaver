@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_SENSORY, parseSensoryPreferences, sensoryBehavior, SENSORY_STORAGE_KEY, type SensoryPreferences } from "@/lib/sensory";
+import { DEFAULT_SENSORY, parseSensoryPreferences, sensoryBehavior, SENSORY_STORAGE_KEY, SENSORY_MODES, usesReadableFont, type SensoryPreferences } from "@/lib/sensory";
+import { useAnnouncements } from "@/hooks/use-announcements";
 
 const SensoryContext = createContext({
   preferences: DEFAULT_SENSORY,
@@ -13,6 +14,7 @@ const SensoryContext = createContext({
 });
 
 export function SensoryProvider({ children }: { children: ReactNode }) {
+  const { announce } = useAnnouncements();
   const [preferences, setPreferences] = useState(DEFAULT_SENSORY);
   const [ready, setReady] = useState(false);
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
@@ -48,6 +50,7 @@ export function SensoryProvider({ children }: { children: ReactNode }) {
     root.dataset["sensory"] = preferences.mode;
     root.dataset["textSize"] = preferences.textSize;
     root.dataset["reducedMotion"] = String(behavior.reducedMotion);
+    root.dataset["readableFont"] = String(usesReadableFont(preferences));
     try { window.localStorage.setItem(SENSORY_STORAGE_KEY, JSON.stringify(preferences)); }
     catch { setStorageAvailable(false); }
   }, [preferences, ready, behavior.reducedMotion]);
@@ -63,7 +66,12 @@ export function SensoryProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", shortcut);
   }, [open]);
 
-  return <SensoryContext.Provider value={{ preferences, ...behavior, ready, open, setOpen, restoreFocus, storageAvailable, update: setPreferences }}>{children}</SensoryContext.Provider>;
+  const update = (next: SensoryPreferences) => {
+    setPreferences(next);
+    const mode = SENSORY_MODES.find((item) => item.id === next.mode);
+    announce(`Sintonía: ${mode?.name ?? next.mode}. Texto ${next.textSize === "normal" ? "normal" : next.textSize === "large" ? "grande" : "extra grande"}. ${usesReadableFont(next) ? "Tipografía de alta legibilidad activada." : "Tipografía original."}`);
+  };
+  return <SensoryContext.Provider value={{ preferences, ...behavior, ready, open, setOpen, restoreFocus, storageAvailable, update }}>{children}</SensoryContext.Provider>;
 }
 
 export const useSensory = () => useContext(SensoryContext);

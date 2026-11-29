@@ -1,6 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { MAX_CHAT_HISTORY, MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-history";
+import { easyReadingInput } from "@/lib/easy-reading";
+
+export const easyReading = createServerFn({ method: "POST" })
+  .inputValidator((input) => easyReadingInput.parse(input))
+  .handler(async ({ data }) => {
+    const { simplifyReading, friendlyAiError } = await import("./brain.server");
+    try { return { ok: true as const, result: await simplifyReading(data) }; }
+    catch (error) { return { ok: false as const, error: friendlyAiError(error) }; }
+  });
 
 export const getBrain = createServerFn({ method: "GET" }).handler(async () => {
   const { loadBrain } = await import("./brain.server");

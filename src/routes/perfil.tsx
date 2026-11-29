@@ -9,6 +9,7 @@ import { seo } from "@/lib/seo";
 import { useVoice } from "@/hooks/use-voice";
 import { useSensory } from "@/hooks/use-sensory";
 import { SensoryButton } from "@/components/brain/SensorySettings";
+import { useAnnouncements } from "@/hooks/use-announcements";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ function identityFromSpeech(text: string, current: ProfileDraft): ProfileDraft {
 }
 
 function Perfil() {
+  const { announce } = useAnnouncements();
   const { reducedMotion } = useSensory();
   const { nuevo } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
@@ -81,11 +83,12 @@ function Perfil() {
       const text = `¡Perfil activado, ${saved.name}! Ya eres parte del micelio. Tu tutor será ${assignedTutor}. Ahora sí, pregúntame lo que quieras.`;
       setStep(PROFILE_STEPS.length);
       setMsgs((items) => [...items, { who: "myko", text }]);
+      announce(`Perfil de ${saved.name} guardado con éxito. Tu tutor es ${assignedTutor}.`);
       voice.speak(text);
       await qc.invalidateQueries({ queryKey: ["brain"] });
       setRedo(false);
     },
-    onError: () => setMsgs((items) => [...items, { who: "myko", text: "Se me enredaron las hifas al guardar. Intenta de nuevo." }]),
+    onError: () => { setMsgs((items) => [...items, { who: "myko", text: "Se me enredaron las hifas al guardar. Intenta de nuevo." }]); announce("No se pudo guardar tu perfil. Tus respuestas siguen disponibles."); },
   });
 
   const advance = (summary: string) => {
@@ -95,11 +98,13 @@ function Perfil() {
     if (step === PROFILE_STEPS.length - 1) {
       setMsgs((items) => [...items, { who: "you", text: summary }]);
       m.mutate(p);
+      announce("Guardando tu perfil.");
       return;
     }
     const nextStep = step + 1;
     const nextPrompt = promptFor(nextStep, p);
     setStep(nextStep);
+    announce(`Paso ${nextStep + 1} de cuatro. ${nextPrompt}`);
     setMsgs((items) => [...items, { who: "you", text: summary }, { who: "myko", text: nextPrompt }]);
     voice.speak(nextPrompt);
   };
@@ -107,7 +112,9 @@ function Perfil() {
   const back = () => {
     voice.stopListening();
     voice.stopSpeaking();
-    setStep((current) => Math.max(0, current - 1));
+    const previous = Math.max(0, step - 1);
+    setStep(previous);
+    announce(`Paso ${previous + 1} de cuatro. ${promptFor(previous, p)}`);
   };
 
   const handleVoice = (text: string) => {
@@ -122,6 +129,10 @@ function Perfil() {
   };
 
   const voice = useVoice(handleVoice);
+  useEffect(() => {
+    if (voice.listening) announce("Myko te está escuchando.");
+    else if (voice.error) announce(voice.error);
+  }, [voice.listening, voice.error, announce]);
   useEffect(() => {
     const pane = messagesRef.current;
     if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: reducedMotion ? "instant" : "smooth" });
@@ -160,10 +171,10 @@ function Perfil() {
             <Button type="button" variant="ghost" size="sm" className="mt-1" disabled={!voice.supported.listen || complete} onClick={() => (voice.listening ? voice.stopListening() : voice.listen())}>
               {voice.listening ? <MicOff /> : <Mic />} {voice.listening ? "Detener voz" : "Responder por voz"}
             </Button>
-            <p className="min-h-5 text-center text-xs text-muted-foreground" aria-live="polite">{voice.interim || voice.error || "La voz no retrasa tus respuestas: toca y continúa."}</p>
+            <p className="min-h-5 text-center text-xs text-muted-foreground">{voice.interim || voice.error || "La voz no retrasa tus respuestas: toca y continúa."}</p>
           </div>
 
-          <div ref={messagesRef} className="max-h-36 space-y-2 overflow-y-auto pr-1" aria-live="polite">
+          <div ref={messagesRef} role="log" aria-label="Activación con Myko" aria-live="off" className="max-h-36 space-y-2 overflow-y-auto pr-1">
             {msgs.map((message, index) => (
               <div key={index} className={message.who === "you" ? "flex justify-end" : "flex"}>
                 <p className={`max-w-[90%] animate-rise rounded-2xl px-3 py-2 text-sm ${message.who === "you" ? "bg-primary text-primary-foreground" : "glass"}`}>{message.text}</p>

@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EasyReading } from "@/components/brain/EasyReading";
+import { useAnnouncements } from "@/hooks/use-announcements";
 
 export const Route = createFileRoute("/vault")({
   head: () => seo("Vault de Manuales", "La fuente de verdad de Mycelium: cultura, herramientas, seguridad y SOPs."),
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/vault")({
 });
 
 function Vault() {
+  const { announce } = useAnnouncements();
   const { doc } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
   const qc = useQueryClient();
@@ -44,8 +47,9 @@ function Vault() {
       await qc.invalidateQueries({ queryKey: ["brain"] });
       setSelId(r.id); setEditing(false); setReason("");
       toast.success(`Guardado v${r.version}. Myko ya lo conoce.`);
+      announce(`Manual guardado. Versión ${r.version}. Myko ya lo conoce.`);
     },
-    onError: () => toast.error("No se pudo guardar."),
+    onError: () => { toast.error("No se pudo guardar."); announce("No se pudo guardar el manual. Tus cambios siguen disponibles."); },
   });
 
   const startEdit = (fromGap?: string) => {
@@ -66,9 +70,9 @@ function Vault() {
           <ul className="space-y-1">
             {list.map((d) => (
               <li key={d.id}>
-                <button type="button" onClick={() => { setSelId(d.id); setEditing(false); }} className={`w-full rounded-lg px-3 py-2 text-left text-sm transition-colors ${d.id === selId ? "bg-secondary" : "hover:bg-secondary/60"}`}>
+                <Button type="button" variant="ghost" onClick={() => { setSelId(d.id); setEditing(false); announce(`Manual abierto: ${d.title}, versión ${d.version}, autor ${d.author}.`); }} className={`h-auto w-full flex-col items-start whitespace-normal rounded-lg px-3 py-2 text-left text-sm transition-colors ${d.id === selId ? "bg-secondary" : "hover:bg-secondary/60"}`}>
                   <span className="block">{d.title}</span><span className="text-xs text-muted-foreground">{d.category} · v{d.version}</span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -108,7 +112,7 @@ function Vault() {
                 <span>v{sel.version}</span><span>· {sel.author}</span><span>· {new Date(sel.updated_at).toLocaleDateString("es")}</span>
                 <Button size="sm" variant="outline" className="ml-auto" onClick={() => startEdit()}><Pencil /> Editar</Button>
               </div>
-              <div className="prose-vault"><ReactMarkdown>{sel.content}</ReactMarkdown></div>
+              <EasyReading key={`${sel.id}:${sel.version}:${sel.content}`} input={{ kind: "doc", id: sel.id, version: sel.version }} original={<div className="prose-vault"><ReactMarkdown>{sel.content}</ReactMarkdown></div>} />
             </>
           ) : <p className="text-muted-foreground">Elige un manual o crea uno nuevo.</p>}
         </article>

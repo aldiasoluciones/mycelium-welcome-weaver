@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EasyReading } from "@/components/brain/EasyReading";
+import { useAnnouncements } from "@/hooks/use-announcements";
 
 export const Route = createFileRoute("/asistente")({
   head: () => seo("Asistente Vivaz", "Habla o chatea con Myko, el segundo cerebro de Mycelium."),
@@ -28,6 +30,7 @@ const HUMOR_LABEL = ["Sobrio", "Vivaz", "Modo fiesta fúngica"];
 const SUGGESTIONS = ["¿Qué significa 'Vault as ground truth'?", "¿Con quién hablo antes de contactar un cliente enterprise?", "¿Qué hago en mi primera semana?", "¿Cuál es la política de vacaciones?"];
 
 function Assistant() {
+  const { announce } = useAnnouncements();
   const { audioAllowed, reducedMotion } = useSensory();
   const navigate = Route.useNavigate();
   const [messages, setMessages] = useState<Msg[]>([
@@ -52,14 +55,17 @@ function Assistant() {
     onSuccess: (res) => {
       if (!res.ok) {
         setMessages((m) => [...m, { role: "assistant", text: res.error }]);
+        announce(res.error);
         return;
       }
       const r = res.result;
       setMessages((m) => [...m, { role: "assistant", text: r.answer, sources: r.sources, ...(r.documented ? {} : { gap: r.contact }) }]);
+      const citations = r.sources.map((source) => `${source.title}, versión ${source.version}, autor ${source.author}`).join("; ");
+      announce(`Respuesta de Myko.${voiceOn && audioAllowed ? "" : ` ${r.answer}`} ${citations ? `Fuentes: ${citations}.` : ""}${r.documented ? "" : ` Información no documentada.${r.contact ? ` Referente: ${r.contact}.` : ""}`}`);
       if (voiceOn && audioAllowed) voice.speak(r.answer);
       if (!r.documented) void qc.invalidateQueries({ queryKey: ["brain"] });
     },
-    onError: () => setMessages((m) => [...m, { role: "assistant", text: "Uy, se me enredaron las hifas. Intenta de nuevo." }]),
+    onError: () => { setMessages((m) => [...m, { role: "assistant", text: "Uy, se me enredaron las hifas. Intenta de nuevo." }]); announce("No se pudo obtener la respuesta. Intenta de nuevo."); },
   });
 
   const send = (text: string) => {
@@ -87,6 +93,11 @@ function Assistant() {
 
   const state: OrbState = voice.listening ? "listening" : (mutation.isPending || voice.preparing) ? "thinking" : voice.speaking ? "speaking" : "idle";
   const status = voice.error || (voice.preparing ? "Preparando la voz…" : { idle: voice.handsFree ? "Seguimos conversando" : "Myko está listo", listening: "Te escucho…", thinking: "Buscando en el Vault…", speaking: "Myko está hablando" }[state]);
+  useEffect(() => {
+    if (voice.listening) announce("Myko te está escuchando.");
+    else if (mutation.isPending) announce("Myko está buscando en el Vault.");
+    else if (voice.error) announce(voice.error);
+  }, [voice.listening, mutation.isPending, voice.error, announce]);
   const toggleConversation = () => voice.handsFree ? voice.pauseConversation() : voice.startConversation();
 
   return (
@@ -96,7 +107,7 @@ function Assistant() {
           <div className="shrink-0"><Orb state={state} size={72} onClick={toggleConversation} /></div>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-2xl">Myko</h1>
-            <p className="break-words text-sm text-muted-foreground" aria-live="polite">
+            <p className="break-words text-sm text-muted-foreground">
               {voice.interim || (voice.supported.listen ? status : "Voz no disponible; seguimos por chat.")}
             </p>
           </div>
@@ -120,11 +131,11 @@ function Assistant() {
           </Button>
           {(brain.data?.pulseStats.pending ?? 0) > 0 && <Button asChild variant="ghost" size="sm"><Link to="/pulsos"><Radar className="size-4" />{brain.data?.pulseStats.pending} pulsos por revisar</Link></Button>}
         </div>
-        <div ref={messagesRef} role="log" aria-label="Conversación con Myko" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-3 pr-2">
+        <div ref={messagesRef} role="log" aria-live="off" aria-label="Conversación con Myko" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-3 pr-2">
           {messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
               <div className={`max-w-[85%] rounded-2xl px-4 py-3 animate-rise ${m.role === "user" ? "bg-primary text-primary-foreground" : "glass"}`}>
-                <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
+                {m.role === "assistant" && i > 0 ? <EasyReading input={{ kind: "answer", text: m.text }} onActivate={() => voice.stopSpeaking()} original={<p className="whitespace-pre-wrap break-words leading-relaxed">{m.text}</p>} /> : <p className="whitespace-pre-wrap break-words leading-relaxed">{m.text}</p>}
                 {m.sources && m.sources.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {m.sources.map((s, j) => (

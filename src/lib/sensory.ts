@@ -7,7 +7,7 @@ export const SENSORY_MODES = [
 
 export type SensoryMode = (typeof SENSORY_MODES)[number]["id"];
 export type TextSize = "normal" | "large" | "larger";
-export type SensoryPreferences = { mode: SensoryMode; textSize: TextSize };
+export type SensoryPreferences = { mode: SensoryMode; textSize: TextSize; typography?: "readable" | "brand" };
 export const SENSORY_STORAGE_KEY = "mycelium:sensory:v1";
 export const DEFAULT_SENSORY: SensoryPreferences = { mode: "standard", textSize: "normal" };
 
@@ -20,8 +20,14 @@ export function parseSensoryPreferences(raw: string | null): SensoryPreferences 
     const textSize = "textSize" in value ? value.textSize : null;
     if (mode !== "standard" && mode !== "calm" && mode !== "contrast" && mode !== "visual") return null;
     if (textSize !== "normal" && textSize !== "large" && textSize !== "larger") return null;
-    return { mode, textSize };
+    const typography = "typography" in value ? value.typography : undefined;
+    if (typography !== undefined && typography !== "readable" && typography !== "brand") return null;
+    return { mode, textSize, ...(typography === undefined ? {} : { typography }) };
   } catch { return null; }
+}
+
+export function usesReadableFont(preferences: SensoryPreferences) {
+  return preferences.typography ? preferences.typography === "readable" : preferences.mode === "calm" || preferences.mode === "contrast";
 }
 
 export function sensoryBehavior(mode: SensoryMode, systemReducedMotion: boolean) {

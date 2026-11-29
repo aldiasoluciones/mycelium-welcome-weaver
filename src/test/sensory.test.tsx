@@ -2,7 +2,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SensoryProvider, useSensory } from "@/hooks/use-sensory";
 import { useVoice } from "@/hooks/use-voice";
-import { parseSensoryPreferences, sensoryBehavior, SENSORY_STORAGE_KEY } from "@/lib/sensory";
+import { parseSensoryPreferences, sensoryBehavior, SENSORY_STORAGE_KEY, usesReadableFont } from "@/lib/sensory";
 
 const { tts } = vi.hoisted(() => ({ tts: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => tts }));
@@ -14,9 +14,20 @@ afterEach(() => {
   delete document.documentElement.dataset["sensory"];
   delete document.documentElement.dataset["textSize"];
   delete document.documentElement.dataset["reducedMotion"];
+  delete document.documentElement.dataset["readableFont"];
 });
 
 describe("Sintonía Sensorial", () => {
+  it("defaults to readable typography in calm and contrast but allows an explicit override", () => {
+    expect(usesReadableFont({ mode: "calm", textSize: "normal" })).toBe(true);
+    expect(usesReadableFont({ mode: "contrast", textSize: "normal" })).toBe(true);
+    expect(usesReadableFont({ mode: "standard", textSize: "normal" })).toBe(false);
+    expect(usesReadableFont({ mode: "calm", textSize: "normal", typography: "brand" })).toBe(false);
+  });
+  it("persists the optional typography choice and rejects unknown choices", () => {
+    expect(parseSensoryPreferences('{"mode":"standard","textSize":"normal","typography":"readable"}')?.typography).toBe("readable");
+    expect(parseSensoryPreferences('{"mode":"standard","textSize":"normal","typography":"unknown"}')).toBeNull();
+  });
   it("keeps standard voice available", () => {
     expect(sensoryBehavior("standard", false).audioAllowed).toBe(true);
   });

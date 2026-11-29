@@ -1,7 +1,8 @@
 import { useId } from "react";
 import { Accessibility, Check, Eye, Leaf, Sparkles, VolumeX } from "lucide-react";
 import { useSensory } from "@/hooks/use-sensory";
-import { DEFAULT_SENSORY, SENSORY_MODES, type TextSize } from "@/lib/sensory";
+import { DEFAULT_SENSORY, SENSORY_MODES, usesReadableFont, type TextSize } from "@/lib/sensory";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -46,6 +47,10 @@ export function SensorySettings() {
           {([["normal", "Normal"], ["large", "Grande"], ["larger", "Extra grande"]] satisfies [TextSize, string][]).map(([value, label]) => <label key={value} htmlFor={`${id}-${value}`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"><RadioGroupItem id={`${id}-${value}`} value={value} />{label}</label>)}
         </RadioGroup>
       </fieldset>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+        <label htmlFor={`${id}-font`} className="min-w-0 text-sm font-medium">Tipografía de alta legibilidad<span className="mt-1 block text-xs font-normal text-muted-foreground">Atkinson Hyperlegible</span></label>
+        <Switch id={`${id}-font`} checked={usesReadableFont(preferences)} onCheckedChange={(checked) => update({ ...preferences, typography: checked ? "readable" : "brand" })} />
+      </div>
       <p role="status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><Check className="size-4 shrink-0 text-primary" />{storageAvailable ? "Preferencias guardadas solo en este navegador. No se comparten con el equipo." : "Preferencias aplicadas en esta sesión. Este navegador no permite guardarlas."}</p>
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" className="min-h-11" onClick={() => update(DEFAULT_SENSORY)}>Restablecer</Button>

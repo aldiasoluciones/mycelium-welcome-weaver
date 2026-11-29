@@ -32,6 +32,7 @@
 @theme inline {
   --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-readable: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
   --color-moss: var(--moss);
   --color-spore: var(--spore);
   --color-amber: var(--amber);
@@ -184,6 +185,10 @@ body {
 
 /* Sensory preferences are global, including portalled dialogs. */
 html { letter-spacing: 0; }
+html[data-readable-font="true"] body,
+html[data-readable-font="true"] :is(button, input, textarea, select, .font-display, .prose-vault h1, .prose-vault h2) { font-family: var(--font-readable); }
+html[data-readable-font="true"] :is(p, li, label, input, textarea) { line-height: 1.8; }
+.easy-reading { max-width: 65ch; overflow-wrap: anywhere; }
 html[data-text-size="large"] { font-size: 18px; }
 html[data-text-size="larger"] { font-size: 20px; }
 html[data-sensory="contrast"] {

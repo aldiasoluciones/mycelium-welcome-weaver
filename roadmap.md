@@ -28,3 +28,9 @@
 - [x] Aplicar movimiento reducido, contraste reforzado y silencio real a Myko.
 - [x] Guardar preferencias locales y ofrecer acceso desde el perfil y la cabecera.
 - [x] Verificar teclado, foco restaurado, persistencia, respuesta real citada sin voz y vistas móvil/escritorio; 20 pruebas correctas.
+
+# Inclusión · Paso 2
+- [x] Añadir lectura fácil en tres puntos en Vault y Myko, sin sustituir los originales ni sus fuentes.
+- [x] Incorporar tipografía hiperlegible opcional con persistencia local.
+- [x] Anunciar estados, respuestas y guardados para lectores de pantalla sin reproducir audio adicional.
+- [x] Verificar 43 pruebas, lectura real de manual y respuesta citada, restauración local, anuncios de paso y vistas móvil/escritorio sin desbordes. La audibilidad con lectores de pantalla reales queda sin verificar en este entorno.
