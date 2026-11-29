@@ -18,3 +18,7 @@
 - [x] Reducir el menú principal a Myko, La Red y El Vault; inicio y Pulsos desde el logo.
 - [x] Reunir perfil, ruta y simulador en Myko, y Bitácora dentro del Vault.
 - [x] Verificar navegación y ausencia de desbordes en móvil y escritorio.
+
+# Activación express del perfil
+- [x] Reducir la entrevista de diez preguntas a cuatro pasos con selección múltiple.
+- [x] Verificar activación completa, guardado inmediato y controles en móvil y escritorio.
