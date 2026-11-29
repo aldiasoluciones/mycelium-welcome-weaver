@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { speakText } from "@/lib/brain.functions";
 import { speechChunks } from "@/lib/speech-chunks";
 import { useSensory } from "@/hooks/use-sensory";
+import { sentenceAtBoundary } from "@/lib/voice-captions";
 
 type Rec = {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -22,6 +23,7 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
   const [handsFree, setHandsFree] = useState(false);
   const [error, setError] = useState("");
   const [interim, setInterim] = useState("");
+  const [caption, setCaption] = useState("");
   const recRef = useRef<Rec | null>(null);
   const accepted = useRef(false);
   const blocked = useRef(false);
@@ -34,6 +36,7 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
   const turn = useRef(0);
 
   const cancelAudio = useCallback(() => {
+    setCaption("");
     audioRef.current?.pause();
     audioRef.current = null;
     window.speechSynthesis?.cancel();
@@ -150,6 +153,8 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
     finishPlayback.current = resolve;
     u.onend = () => resolve();
     u.onerror = () => resolve();
+    u.onstart = () => { if (id === turn.current) setCaption(sentenceAtBoundary(text, 0)); };
+    u.onboundary = (event) => { if (id === turn.current) setCaption(sentenceAtBoundary(text, event.charIndex)); };
     setPreparing(false);
     window.speechSynthesis.speak(u);
   }), []);
@@ -182,7 +187,11 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
           finishPlayback.current = resolve;
           a.onended = () => resolve();
           a.onerror = () => reject(new Error("Audio unavailable"));
-          a.play().then(() => { if (id === turn.current) setPreparing(false); }).catch(reject);
+          a.play().then(() => {
+            if (id !== turn.current) { a.pause(); return; }
+            setCaption(chunks[i] ?? "");
+            setPreparing(false);
+          }).catch(reject);
         });
       } catch {
         if (id !== turn.current) return;
@@ -195,8 +204,9 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
       audioRef.current = null;
       setSpeaking(false);
       setPreparing(false);
+      setCaption("");
     }
   }, [tts, browserSpeak, stopListening, cancelAudio]);
 
-  return { supported, listening, speaking, preparing, handsFree, error, interim, listen, stopListening, speak, stopSpeaking, startConversation, pauseConversation };
+  return { supported, listening, speaking, preparing, handsFree, error, interim, caption, listen, stopListening, speak, stopSpeaking, startConversation, pauseConversation };
 }

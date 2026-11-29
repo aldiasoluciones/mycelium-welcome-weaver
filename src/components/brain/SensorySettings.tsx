@@ -51,6 +51,14 @@ export function SensorySettings() {
         <label htmlFor={`${id}-font`} className="min-w-0 text-sm font-medium">Tipografía de alta legibilidad<span className="mt-1 block text-xs font-normal text-muted-foreground">Atkinson Hyperlegible</span></label>
         <Switch id={`${id}-font`} checked={usesReadableFont(preferences)} onCheckedChange={(checked) => update({ ...preferences, typography: checked ? "readable" : "brand" })} />
       </div>
+      <fieldset className="min-w-0 border-t border-border pt-3">
+        <legend className="pr-3 text-sm font-medium">Subtítulos de Myko</legend>
+        <RadioGroup aria-label="Visibilidad de subtítulos" value={preferences.captions ?? "auto"} onValueChange={(value) => {
+          if (value === "auto" || value === "always" || value === "off") update({ ...preferences, captions: value });
+        }} className="flex flex-wrap gap-2">
+          {([["auto", "Automáticos"], ["always", "Siempre visibles"], ["off", "Desactivados"]] as const).map(([value, label]) => <label key={value} htmlFor={`${id}-captions-${value}`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"><RadioGroupItem id={`${id}-captions-${value}`} value={value} aria-label={label} />{label}</label>)}
+        </RadioGroup>
+      </fieldset>
       <p role="status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><Check className="size-4 shrink-0 text-primary" />{storageAvailable ? "Preferencias guardadas solo en este navegador. No se comparten con el equipo." : "Preferencias aplicadas en esta sesión. Este navegador no permite guardarlas."}</p>
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" className="min-h-11" onClick={() => update(DEFAULT_SENSORY)}>Restablecer</Button>

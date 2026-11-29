@@ -17,6 +17,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EasyReading } from "@/components/brain/EasyReading";
 import { useAnnouncements } from "@/hooks/use-announcements";
+import { VoiceCaptions } from "@/components/brain/VoiceCaptions";
 
 export const Route = createFileRoute("/asistente")({
   head: () => seo("Asistente Vivaz", "Habla o chatea con Myko, el segundo cerebro de Mycelium."),
@@ -116,6 +117,8 @@ function Assistant() {
           </Button>
           <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setSettingsOpen((v) => !v)} aria-label="Ajustes de Myko" aria-expanded={settingsOpen}><Settings2 /></Button>
         </header>
+
+        <VoiceCaptions {...voice} busy={mutation.isPending} text={[...messages].reverse().find((message) => message.role === "assistant")?.text ?? ""} />
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 py-2">
           <Button asChild variant="outline" size="sm">

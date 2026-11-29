@@ -9,6 +9,7 @@ import { seo } from "@/lib/seo";
 import { useVoice } from "@/hooks/use-voice";
 import { useSensory } from "@/hooks/use-sensory";
 import { SensoryButton } from "@/components/brain/SensorySettings";
+import { VoiceCaptions } from "@/components/brain/VoiceCaptions";
 import { useAnnouncements } from "@/hooks/use-announcements";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
@@ -128,7 +129,7 @@ function Perfil() {
     if (step === 3) setP((current) => ({ ...current, vibe: text }));
   };
 
-  const voice = useVoice(handleVoice);
+  const voice = useVoice(handleVoice, m.isPending);
   useEffect(() => {
     if (voice.listening) announce("Myko te está escuchando.");
     else if (voice.error) announce(voice.error);
@@ -152,7 +153,7 @@ function Perfil() {
   }
 
   const complete = step >= PROFILE_STEPS.length;
-  const state: OrbState = voice.listening ? "listening" : m.isPending ? "thinking" : voice.speaking ? "speaking" : "idle";
+  const state: OrbState = voice.listening ? "listening" : m.isPending || voice.preparing ? "thinking" : voice.speaking ? "speaking" : "idle";
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -171,8 +172,10 @@ function Perfil() {
             <Button type="button" variant="ghost" size="sm" className="mt-1" disabled={!voice.supported.listen || complete} onClick={() => (voice.listening ? voice.stopListening() : voice.listen())}>
               {voice.listening ? <MicOff /> : <Mic />} {voice.listening ? "Detener voz" : "Responder por voz"}
             </Button>
-            <p className="min-h-5 text-center text-xs text-muted-foreground">{voice.interim || voice.error || "La voz no retrasa tus respuestas: toca y continúa."}</p>
+            <p className="min-h-5 text-center text-xs text-muted-foreground">{voice.error || (voice.listening ? "Te escucho…" : voice.preparing ? "Preparando la voz…" : voice.speaking ? "Myko está hablando" : "Myko está listo")}</p>
           </div>
+
+          <VoiceCaptions {...voice} busy={m.isPending} busyLabel="Guardando tu perfil…" text={complete ? [...msgs].reverse().find((message) => message.who === "myko")?.text ?? "" : promptFor(step, p)} />
 
           <div ref={messagesRef} role="log" aria-label="Activación con Myko" aria-live="off" className="max-h-36 space-y-2 overflow-y-auto pr-1">
             {msgs.map((message, index) => (

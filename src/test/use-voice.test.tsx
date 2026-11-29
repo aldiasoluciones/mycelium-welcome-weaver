@@ -45,6 +45,42 @@ describe("Myko hands-free turns", () => {
     expect(rec().start).not.toHaveBeenCalled();
   });
 
+  it("shows neural captions only after playback starts, then clears them on completion", async () => {
+    const { result } = renderHook(() => useVoice(vi.fn()));
+    let playback: Promise<void> = Promise.resolve();
+    await act(async () => { playback = result.current.speak("Bienvenido a la red."); await Promise.resolve(); });
+    expect(result.current.caption).toBe("Bienvenido a la red.");
+    await act(async () => { TestAudio.latest?.onended?.(); await playback; });
+    expect(result.current.caption).toBe("");
+  });
+
+  it("updates captions at actual chunk changes", async () => {
+    const { result } = renderHook(() => useVoice(vi.fn()));
+    const first = "El Vault conserva las reglas de Mycelium.";
+    const rest = "Cada respuesta cita su fuente.";
+    let playback: Promise<void> = Promise.resolve();
+    await act(async () => { playback = result.current.speak(`${first} ${rest}`); await Promise.resolve(); });
+    expect(result.current.caption).toBe(first);
+    await act(async () => { TestAudio.latest?.onended?.(); await Promise.resolve(); });
+    expect(result.current.caption).toBe(rest);
+    act(() => result.current.stopSpeaking());
+    await act(async () => { await playback; });
+    expect(result.current.caption).toBe("");
+  });
+
+  it("does not display stale captions if interrupted during preparation", async () => {
+    let resolveAudio: ((value: { ok: true; type: string; audio: string }) => void) | undefined;
+    tts.mockImplementation(() => new Promise((resolve) => { resolveAudio = resolve; }));
+    const { result } = renderHook(() => useVoice(vi.fn()));
+    let playback: Promise<void> = Promise.resolve();
+    act(() => { playback = result.current.speak("Respuesta cancelada."); });
+    expect(result.current.caption).toBe("");
+    act(() => result.current.stopSpeaking());
+    await act(async () => { resolveAudio?.({ ok: true, type: "audio/wav", audio: "audio" }); await playback; });
+    expect(result.current.caption).toBe("");
+    expect(result.current.speaking).toBe(false);
+  });
+
   it("resumes listening after an answer without another sphere tap", async () => {
     const { result, rerender } = renderHook(({ busy }) => useVoice(vi.fn(), busy), { initialProps: { busy: false } });
     act(() => result.current.startConversation());

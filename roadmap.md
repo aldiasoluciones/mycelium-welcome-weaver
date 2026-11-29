@@ -34,3 +34,8 @@
 - [x] Incorporar tipografía hiperlegible opcional con persistencia local.
 - [x] Anunciar estados, respuestas y guardados para lectores de pantalla sin reproducir audio adicional.
 - [x] Verificar 43 pruebas, lectura real de manual y respuesta citada, restauración local, anuncios de paso y vistas móvil/escritorio sin desbordes. La audibilidad con lectores de pantalla reales queda sin verificar en este entorno.
+
+# Inclusión · Paso 3
+- [x] Añadir subtítulos sincronizados con los fragmentos de audio reales y transcripción visible en Myko y perfil.
+- [x] Incorporar visibilidad automática, permanente o desactivada en Sintonía; lectura estática completa sin audio, sin temporizadores que impongan un ritmo.
+- [x] Verificar 32 pruebas, respuesta citada sin audio, subtítulo durante reproducción neuronal real, avance inmediato del perfil, persistencia y vistas móvil/escritorio sin desbordes ni errores. Sin alineación palabra a palabra ni prueba de audibilidad humana.

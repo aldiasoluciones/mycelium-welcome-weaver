@@ -7,7 +7,8 @@ export const SENSORY_MODES = [
 
 export type SensoryMode = (typeof SENSORY_MODES)[number]["id"];
 export type TextSize = "normal" | "large" | "larger";
-export type SensoryPreferences = { mode: SensoryMode; textSize: TextSize; typography?: "readable" | "brand" };
+export type CaptionMode = "auto" | "always" | "off";
+export type SensoryPreferences = { mode: SensoryMode; textSize: TextSize; typography?: "readable" | "brand"; captions?: CaptionMode };
 export const SENSORY_STORAGE_KEY = "mycelium:sensory:v1";
 export const DEFAULT_SENSORY: SensoryPreferences = { mode: "standard", textSize: "normal" };
 
@@ -22,7 +23,9 @@ export function parseSensoryPreferences(raw: string | null): SensoryPreferences 
     if (textSize !== "normal" && textSize !== "large" && textSize !== "larger") return null;
     const typography = "typography" in value ? value.typography : undefined;
     if (typography !== undefined && typography !== "readable" && typography !== "brand") return null;
-    return { mode, textSize, ...(typography === undefined ? {} : { typography }) };
+    const captions = "captions" in value ? value.captions : undefined;
+    if (captions !== undefined && captions !== "auto" && captions !== "always" && captions !== "off") return null;
+    return { mode, textSize, ...(typography === undefined ? {} : { typography }), ...(captions === undefined ? {} : { captions }) };
   } catch { return null; }
 }
 
