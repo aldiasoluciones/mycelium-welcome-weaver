@@ -5,7 +5,7 @@ export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
 export function Orb({ state, size = 220, onClick }: { state: OrbState; size?: number; onClick?: () => void }) {
   const active = state !== "idle";
-  const color = state === "listening" ? "var(--amber)" : state === "thinking" ? "var(--moss)" : "var(--spore)";
+  const color = state === "listening" ? "var(--amber)" : active ? "var(--signal)" : "var(--spore)";
   return (
     <Button variant="ghost"
       type="button"

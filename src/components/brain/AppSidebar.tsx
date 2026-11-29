@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Network, Sparkles, House, Heart, Cable } from "lucide-react";
+import mark from "@/assets/brand/mycelium-mark.svg.asset.json";
+import lockup from "@/assets/brand/mycelium-lockup.svg.asset.json";
 
 const items = [
   { to: "/", label: "Inicio", icon: House, sections: ["/pulsos"] },
@@ -20,8 +22,8 @@ export function AppSidebar() {
         aria-label="Mycelium: inicio y Pulsos del Bosque"
         className="flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 md:mb-8 md:px-1"
       >
-        <span className="size-3 shrink-0 rounded-full bg-spore shadow-[var(--glow-spore)]" />
-        <span className="hidden font-display text-xl md:inline">Mycelium</span>
+        <img src={mark.url} alt="" width={32} height={32} className="size-8 shrink-0 md:hidden" />
+        <img src={lockup.url} alt="Mycelium AI" width={180} height={47} className="hidden h-auto w-full max-w-45 md:block" />
       </Link>
 
       <nav aria-label="Navegación principal" className="grid min-w-0 flex-1 grid-cols-3 items-center gap-1 sm:grid-cols-6 md:flex md:flex-col md:items-stretch md:gap-2">
@@ -42,7 +44,7 @@ export function AppSidebar() {
       </nav>
 
       <div className="mt-auto hidden border-t border-sidebar-border pt-5 text-xs text-muted-foreground md:block">
-        <p className="text-spore">Memoria activa</p>
+        <p className="text-primary">Memoria activa</p>
         <p className="mt-1 leading-relaxed">Al Día · Powered by ALJ</p>
       </div>
     </aside>
@@ -52,7 +54,7 @@ export function AppSidebar() {
 export function PageHeader({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
   return (
     <header className="mb-8 animate-rise">
-      <p className="text-xs uppercase tracking-[0.2em] text-spore">{kicker}</p>
+      <p className="font-mono text-xs uppercase text-primary">{kicker}</p>
       <h1 className="mt-2 font-display text-4xl md:text-5xl">{title}</h1>
       {children && <div className="mt-3 max-w-2xl text-muted-foreground">{children}</div>}
     </header>

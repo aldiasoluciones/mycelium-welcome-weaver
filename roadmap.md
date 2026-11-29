@@ -67,3 +67,7 @@
 - [x] Enlazar el tutor del perfil con su agente y unificar su área en el simulador.
 - [x] Añadir atajos de navegación, micrófono, pausa de locución y cancelación, con objetivos táctiles de 48 px.
 - [x] Verificar 65 pruebas, respuestas reales citadas de los cinco agentes, selección por flechas, enlace al tutor, pausa y reanudación neuronal con Alt+S, navegación Alt+1/2/3 y vistas móvil/escritorio sin desbordes ni errores.
+
+# Identidad oficial e inclusión
+- [x] Aplicar logos oficiales, favicon, paleta Forest Floor oscura y tipografía sin serif con alternativas abiertas oficiales.
+- [x] Conservar modos sensoriales, legibilidad, subtítulos y navegación accesible; 38 pruebas correctas, preferencias restauradas y 12 vistas sin errores ni desbordes a 631 px; asistente comprobado a 390/631/1280 px.

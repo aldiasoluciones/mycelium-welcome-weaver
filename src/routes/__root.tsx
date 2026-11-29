@@ -19,6 +19,7 @@ import { SensoryProvider } from "@/hooks/use-sensory";
 import { SensoryButton, SensorySettings } from "@/components/brain/SensorySettings";
 import { AnnouncementsProvider } from "@/hooks/use-announcements";
 import { useNavigationShortcuts, type NavigationShortcut } from "@/hooks/use-interaction-shortcuts";
+import lockup from "@/assets/brand/mycelium-lockup.svg.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -104,9 +105,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
@@ -146,7 +147,12 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col md:flex-row">
         <AppSidebar />
         <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-12">
-          <div className="mb-4 flex justify-end"><SensoryButton compact /></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 md:justify-end">
+            <Link to="/" aria-label="Mycelium AI: inicio" className="rounded-md focus-visible:outline-3 focus-visible:outline-ring md:hidden">
+              <img src={lockup.url} alt="Mycelium AI" width={145} height={38} className="h-auto w-36" />
+            </Link>
+            <SensoryButton compact />
+          </div>
           <Outlet />
         </main>
       </div>
