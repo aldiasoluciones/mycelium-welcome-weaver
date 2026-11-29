@@ -9,6 +9,7 @@ import { brainQuery } from "@/lib/brain-query";
 import { saveDoc } from "@/lib/brain.functions";
 import { seo } from "@/lib/seo";
 import { PageHeader } from "@/components/brain/AppSidebar";
+import { VaultNavigation } from "@/components/brain/VaultNavigation";
 import { MetaFields } from "@/components/brain/MetaFields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,8 @@ function Vault() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader kicker="Vault as ground truth" title="Vault de Manuales">Si no está en el Vault, no existe. Todo cambio queda versionado y Myko lo aprende al instante.</PageHeader>
+      <PageHeader kicker="Vault as ground truth" title="El Vault">Si no está en el Vault, no existe. Todo cambio queda versionado y Myko lo aprende al instante.</PageHeader>
+      <VaultNavigation active="manuals" openGaps={openGaps.length} />
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-4">
           <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en el Vault" className="pl-9" aria-label="Buscar en el Vault" /></div>

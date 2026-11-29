@@ -13,3 +13,8 @@
 - [x] Crear señales persistentes, análisis citado y decisiones trazables.
 - [x] Construir radar con tres señales prioritarias, simulación y dashboard.
 - [x] Verificar flujo completo, límites y vistas móvil/escritorio (resolución citada, vacío bloqueado, pulso automático y persistencia; 20 pruebas correctas).
+
+# Navegación minimalista
+- [x] Reducir el menú principal a Myko, La Red y El Vault; inicio y Pulsos desde el logo.
+- [x] Reunir perfil, ruta y simulador en Myko, y Bitácora dentro del Vault.
+- [x] Verificar navegación y ausencia de desbordes en móvil y escritorio.

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar, Settings2, Pause } from "lucide-react";
+import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar, Settings2, Pause, Map, Swords } from "lucide-react";
 import { ask } from "@/lib/brain.functions";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
@@ -105,10 +105,16 @@ function Assistant() {
         </header>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 py-2">
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="sm">
             <Link to="/perfil" search={{ nuevo: true }} onClick={() => voice.stopSpeaking()}>
-              <UserRound className="size-4" /> Activar mi perfil
+              <UserRound className="size-4" /> Mi perfil
             </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/ruta" onClick={() => voice.stopSpeaking()}><Map className="size-4" /> Mi ruta</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/simulador" onClick={() => voice.stopSpeaking()}><Swords className="size-4" /> Practicar</Link>
           </Button>
           {(brain.data?.pulseStats.pending ?? 0) > 0 && <Button asChild variant="ghost" size="sm"><Link to="/pulsos"><Radar className="size-4" />{brain.data?.pulseStats.pending} pulsos por revisar</Link></Button>}
         </div>

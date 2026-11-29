@@ -6,6 +6,7 @@ import { brainQuery } from "@/lib/brain-query";
 import { resolveGap } from "@/lib/brain.functions";
 import { seo } from "@/lib/seo";
 import { PageHeader } from "@/components/brain/AppSidebar";
+import { VaultNavigation } from "@/components/brain/VaultNavigation";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/bitacora")({
@@ -24,6 +25,7 @@ function Bitacora() {
     <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div>
         <PageHeader kicker="Linaje bi-temporal" title="Bitácora de Memoria">Nada se borra: cada cambio guarda autor, fecha y motivo.</PageHeader>
+        <VaultNavigation active="memory" openGaps={open.length} />
         <ol className="relative space-y-5 border-l border-moss/50 pl-8">
           {data.changelog.map((c) => (
             <li key={c.id} className="relative animate-rise">
