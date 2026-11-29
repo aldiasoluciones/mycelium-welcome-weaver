@@ -14,6 +14,7 @@ import { Route as AsistenteRouteImport } from './routes/asistente'
 import { Route as BitacoraRouteImport } from './routes/bitacora'
 import { Route as ConectoresRouteImport } from './routes/conectores'
 import { Route as CuidadoRouteImport } from './routes/cuidado'
+import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PulsosRouteImport } from './routes/pulsos'
 import { Route as RolesRouteImport } from './routes/roles'
@@ -44,6 +45,11 @@ const ConectoresRoute = ConectoresRouteImport.update({
 const CuidadoRoute = CuidadoRouteImport.update({
   id: '/cuidado',
   path: '/cuidado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiarioRoute = DiarioRouteImport.update({
+  id: '/diario',
+  path: '/diario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/bitacora': typeof BitacoraRoute
   '/conectores': typeof ConectoresRoute
   '/cuidado': typeof CuidadoRoute
+  '/diario': typeof DiarioRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/bitacora': typeof BitacoraRoute
   '/conectores': typeof ConectoresRoute
   '/cuidado': typeof CuidadoRoute
+  '/diario': typeof DiarioRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/bitacora': typeof BitacoraRoute
   '/conectores': typeof ConectoresRoute
   '/cuidado': typeof CuidadoRoute
+  '/diario': typeof DiarioRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/bitacora'
     | '/conectores'
     | '/cuidado'
+    | '/diario'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/bitacora'
     | '/conectores'
     | '/cuidado'
+    | '/diario'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/bitacora'
     | '/conectores'
     | '/cuidado'
+    | '/diario'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   BitacoraRoute: typeof BitacoraRoute
   ConectoresRoute: typeof ConectoresRoute
   CuidadoRoute: typeof CuidadoRoute
+  DiarioRoute: typeof DiarioRoute
   PerfilRoute: typeof PerfilRoute
   PulsosRoute: typeof PulsosRoute
   RolesRoute: typeof RolesRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/cuidado'
       fullPath: '/cuidado'
       preLoaderRoute: typeof CuidadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diario': {
+      id: '/diario'
+      path: '/diario'
+      fullPath: '/diario'
+      preLoaderRoute: typeof DiarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   BitacoraRoute: BitacoraRoute,
   ConectoresRoute: ConectoresRoute,
   CuidadoRoute: CuidadoRoute,
+  DiarioRoute: DiarioRoute,
   PerfilRoute: PerfilRoute,
   PulsosRoute: PulsosRoute,
   RolesRoute: RolesRoute,

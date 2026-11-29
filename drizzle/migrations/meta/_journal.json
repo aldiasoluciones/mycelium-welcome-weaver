@@ -29,6 +29,13 @@
       "when": 1795910356777,
       "tag": "0003_surface_recurring_friction",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795923940912,
+      "tag": "0004_shift_journal_and_recurring_observations",
+      "breakpoints": true
     }
   ]
 }

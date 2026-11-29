@@ -52,3 +52,4 @@ use the editor.
 - Industrial cases and safety instructions share src/lib/maintenance.ts across chat, radar and simulator; demo documents never authorize intervention or restart. Why: keep industrial examples separate from approved asset procedures.
 - Care data uses opt-in validated local storage, never profiles, AI or connectors. Why: wellbeing is private in this shared demo.
 - Connector status stays pending until real access is verified. Why: a catalog is not a live integration.
+- Journal saves atomically append Vault evidence, audit and deduplicated turn-pattern signals via a service-only RPC. Why: retries must not duplicate unverified observations.

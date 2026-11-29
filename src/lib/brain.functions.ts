@@ -3,6 +3,16 @@ import { z } from "zod";
 import { MAX_CHAT_HISTORY, MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-history";
 import { easyReadingInput } from "@/lib/easy-reading";
 import { agentIdSchema } from "@/lib/agents";
+import { journalInput, journalContent } from "@/lib/journal";
+
+export const saveJournal = createServerFn({ method: "POST" })
+  .inputValidator((input) => journalInput.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("save_shift_journal", { p_entry: data, p_content: journalContent(data) });
+    if (result.error) throw new Error(result.error.message);
+    return z.object({ id: z.string().uuid(), doc_id: z.string().uuid(), repeated: z.number().int(), pulse_id: z.string().uuid().nullable() }).parse(result.data);
+  });
 
 export const easyReading = createServerFn({ method: "POST" })
   .inputValidator((input) => easyReadingInput.parse(input))

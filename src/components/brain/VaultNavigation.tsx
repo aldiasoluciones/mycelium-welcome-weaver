@@ -1,18 +1,23 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, History } from "lucide-react";
+import { BookOpen, History, NotebookPen } from "lucide-react";
 
-export function VaultNavigation({ active, openGaps = 0 }: { active: "manuals" | "memory"; openGaps?: number }) {
+export function VaultNavigation({ active, openGaps = 0 }: { active: "manuals" | "memory" | "journal"; openGaps?: number }) {
   const itemClass = (selected: boolean) =>
     `flex items-center gap-2 border-b-2 px-1 pb-3 text-sm transition-colors ${
       selected ? "border-spore text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
     }`;
 
   return (
-    <nav aria-label="Secciones del Vault" className="mb-6 flex gap-6 border-b border-border">
+    <nav aria-label="Secciones del Vault" className="mb-6 flex flex-wrap gap-x-5 gap-y-3 border-b border-border">
       {active === "manuals" ? (
         <span aria-current="page" className={itemClass(true)}><BookOpen className="size-4" /> Manuales</span>
       ) : (
         <Link to="/vault" className={itemClass(false)}><BookOpen className="size-4" /> Manuales</Link>
+      )}
+      {active === "journal" ? (
+        <span aria-current="page" className={itemClass(true)}><NotebookPen className="size-4" /> Diario</span>
+      ) : (
+        <Link to="/diario" className={itemClass(false)}><NotebookPen className="size-4" /> Diario</Link>
       )}
       {active === "memory" ? (
         <span aria-current="page" className={itemClass(true)}>

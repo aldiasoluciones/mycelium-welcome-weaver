@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EasyReading } from "@/components/brain/EasyReading";
 import { useAnnouncements } from "@/hooks/use-announcements";
+import { JOURNAL_CATEGORY } from "@/lib/journal";
 
 export const Route = createFileRoute("/vault")({
   head: () => seo("Vault técnico · Mycelium Al Día", "Memoria técnica industrial, hojas de vida y documentos versionados; ejemplos diferenciados de procedimientos aprobados."),
@@ -32,12 +33,12 @@ function Vault() {
   const qc = useQueryClient();
   const save = useServerFn(saveDoc);
   const [q, setQ] = useState("");
-  const [selId, setSelId] = useState<string | null>(doc ?? data.docs[0]?.id ?? null);
+  const [selId, setSelId] = useState<string | null>(doc ?? data.docs.find((d) => d.category !== JOURNAL_CATEGORY)?.id ?? null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ title: "", category: "Manual", content: "" });
   const [author, setAuthor] = useState("");
   const [reason, setReason] = useState("");
-  const list = useMemo(() => data.docs.filter((d) => `${d.title} ${d.category} ${d.content}`.toLowerCase().includes(q.toLowerCase())), [data.docs, q]);
+  const list = useMemo(() => data.docs.filter((d) => d.category !== JOURNAL_CATEGORY && `${d.title} ${d.category} ${d.content}`.toLowerCase().includes(q.toLowerCase())), [data.docs, q]);
   const sel = data.docs.find((d) => d.id === selId) ?? null;
   const openGaps = data.gaps.filter((g) => g.status === "open");
 
@@ -110,7 +111,7 @@ function Vault() {
               <div className="mb-6 flex flex-wrap items-center gap-3 border-b pb-4 text-xs text-muted-foreground">
                 <span className="rounded-full bg-secondary px-2.5 py-1 text-spore">{sel.category}</span>
                 <span>v{sel.version}</span><span>· {sel.author}</span><span>· {new Date(sel.updated_at).toLocaleDateString("es")}</span>
-                <Button size="sm" variant="outline" className="ml-auto" onClick={() => startEdit()}><Pencil /> Editar</Button>
+                {sel.category !== JOURNAL_CATEGORY && <Button size="sm" variant="outline" className="ml-auto" onClick={() => startEdit()}><Pencil /> Editar</Button>}
               </div>
               <EasyReading key={`${sel.id}:${sel.version}:${sel.content}`} input={{ kind: "doc", id: sel.id, version: sel.version }} original={<div className="prose-vault"><ReactMarkdown>{sel.content}</ReactMarkdown></div>} />
             </>

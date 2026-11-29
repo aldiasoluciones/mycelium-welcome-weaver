@@ -5,7 +5,7 @@ const items = [
   { to: "/", label: "Inicio", icon: House, sections: ["/pulsos"] },
   { to: "/asistente", label: "Myko", icon: Sparkles, sections: ["/perfil", "/ruta", "/simulador"] },
   { to: "/roles", label: "La Red", icon: Network, sections: [] },
-  { to: "/vault", label: "El Vault", icon: BookOpen, sections: ["/bitacora"] },
+  { to: "/vault", label: "El Vault", icon: BookOpen, sections: ["/bitacora", "/diario"] },
   { to: "/cuidado", label: "Cuidado", icon: Heart, sections: [] },
   { to: "/conectores", label: "Conectores", icon: Cable, sections: [] },
 ] as const;

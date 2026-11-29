@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, CheckCircle2, GitBranch, Radio, Heart, Cable } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, GitBranch, Radio, Heart, Cable, NotebookPen } from "lucide-react";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { PulseNetwork } from "@/components/brain/PulseNetwork";
 import { priorityPulses } from "@/lib/pulses";
+import { JOURNAL_CATEGORY } from "@/lib/journal";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Inicio · Al Día", "Tu inicio en Mycelium para Al Día: novedades de mantenimiento, cuidado personal, fuentes de la red y onboarding."),
@@ -21,7 +22,7 @@ function Dashboard() {
   const active = priorityPulses(data.pulses);
   const stats = [
     { label: "Onboarding completado", value: `${pct}%`, icon: CheckCircle2 },
-    { label: "Manuales en el Vault", value: data.docs.length, icon: BookOpen },
+    { label: "Manuales en el Vault", value: data.docs.filter((doc) => doc.category !== JOURNAL_CATEGORY).length, icon: BookOpen },
     { label: "Señales por revisar", value: data.pulseStats.pending, icon: Radio },
   ];
   return (
@@ -33,6 +34,10 @@ function Dashboard() {
       <section className="grid gap-4 border-b py-5 sm:grid-cols-2" aria-label="Cuidado y fuentes">
         <Link to="/cuidado" className="flex min-w-0 items-center gap-4 py-3 transition-colors hover:text-spore"><Heart className="size-7 shrink-0 text-amber" /><span className="min-w-0 flex-1"><span className="block font-display text-xl">Tu cuidado personal</span><span className="mt-1 block text-xs text-muted-foreground">¿Cómo llegas hoy? · Espacio privado</span></span><ArrowRight className="size-4 shrink-0" /></Link>
         <Link to="/conectores" className="flex min-w-0 items-center gap-4 py-3 transition-colors hover:text-spore"><Cable className="size-7 shrink-0 text-spore" /><span className="min-w-0 flex-1"><span className="block font-display text-xl">Fuentes de la red</span><span className="mt-1 block text-xs text-muted-foreground">Documentos, comunicación, activos y sensores</span></span><ArrowRight className="size-4 shrink-0" /></Link>
+      </section>
+      <section className="flex flex-wrap items-center justify-between gap-4 border-b py-5" aria-label="Diario de operaciones">
+        <div className="flex min-w-0 items-center gap-4"><NotebookPen className="size-7 shrink-0 text-spore" /><div className="min-w-0"><h2 className="font-display text-xl">Diario de turnos</h2><p className="mt-1 text-xs text-muted-foreground">{data.journals.length ? `Último registro: ${data.journals[0]?.asset} · ${data.journals[0]?.shift}` : "Tu jornada y lo que queda para el relevo"}</p></div></div>
+        <Button asChild variant="outline"><Link to="/diario">Registrar mi jornada <ArrowRight /></Link></Button>
       </section>
       <section className="border-b py-6 sm:py-8">
         <p className="text-xs text-amber">PULSOS DEL BOSQUE</p>

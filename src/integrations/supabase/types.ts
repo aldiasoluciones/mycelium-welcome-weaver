@@ -140,6 +140,7 @@ export type Database = {
           created_at: string
           gap_id: string | null
           id: string
+          journal_pattern_key: string | null
           origin: string
           resolved_at: string | null
           situation: string
@@ -155,6 +156,7 @@ export type Database = {
           created_at?: string
           gap_id?: string | null
           id?: string
+          journal_pattern_key?: string | null
           origin?: string
           resolved_at?: string | null
           situation: string
@@ -170,6 +172,7 @@ export type Database = {
           created_at?: string
           gap_id?: string | null
           id?: string
+          journal_pattern_key?: string | null
           origin?: string
           resolved_at?: string | null
           situation?: string
@@ -313,6 +316,75 @@ export type Database = {
         }
         Relationships: []
       }
+      shift_journals: {
+        Row: {
+          activities: string
+          asset: string
+          asset_key: string
+          author: string
+          created_at: string
+          doc_id: string
+          handover: string
+          id: string
+          lesson: string
+          news: string
+          observation: string
+          occurred_at: string
+          profile_id: string | null
+          shared_consent: boolean
+          shift: string
+        }
+        Insert: {
+          activities?: string
+          asset: string
+          asset_key: string
+          author: string
+          created_at?: string
+          doc_id: string
+          handover?: string
+          id: string
+          lesson?: string
+          news: string
+          observation: string
+          occurred_at: string
+          profile_id?: string | null
+          shared_consent: boolean
+          shift: string
+        }
+        Update: {
+          activities?: string
+          asset?: string
+          asset_key?: string
+          author?: string
+          created_at?: string
+          doc_id?: string
+          handover?: string
+          id?: string
+          lesson?: string
+          news?: string
+          observation?: string
+          occurred_at?: string
+          profile_id?: string | null
+          shared_consent?: boolean
+          shift?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_journals_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: true
+            referencedRelation: "docs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_journals_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "collaborator_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -321,6 +393,10 @@ export type Database = {
       decide_friction_pulse: {
         Args: { p_action: string; p_id: string }
         Returns: undefined
+      }
+      save_shift_journal: {
+        Args: { p_content: string; p_entry: Json }
+        Returns: Json
       }
     }
     Enums: {

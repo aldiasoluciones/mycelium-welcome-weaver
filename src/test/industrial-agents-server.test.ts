@@ -10,6 +10,7 @@ vi.mock("@lovable.dev/ai-gateway", () => ({
 import { askMyko } from "@/lib/brain.server";
 import { AGENT_IDS, agentContext } from "@/lib/agents";
 import { MAINTENANCE_SAFETY } from "@/lib/maintenance";
+import { journalContent, journalInput, journalTitle, JOURNAL_CATEGORY } from "@/lib/journal";
 
 const doc = { id: "plant-doc", title: "Novedades de turno", content: "La novedad debe registrar el activo y el turno.", version: 2, author: "Responsable de planta", category: "Mantenimiento", updated_at: "2026-11-29T03:00:00Z" };
 const documented = { answer: doc.content, sources: [{ title: doc.title, version: 2, author: doc.author }], documented: true, contact: "" };
@@ -34,6 +35,20 @@ beforeEach(() => {
 });
 
 describe("Novedades compartidas de Al Día", () => {
+  it.each(AGENT_IDS)("%s relee el Diario recién guardado y recibe sus fuentes sin tratarlo como procedimiento", async (id) => {
+    await askMyko("¿Qué dejó el turno anterior?", [], 1, id);
+    const entry = journalInput.parse({ id: "11111111-1111-4111-8111-111111111111", occurred_at: "2026-11-29T02:00:00Z", shift: "Noche", author: "Técnica de prueba", profile_id: null, asset: "P-DEMO", observation: "Vibración", activities: "", news: "Vibración declarada durante relevo.", handover: "Revisar registro, no reiniciar.", lesson: "", shared_consent: true });
+    const journalDoc = { ...doc, title: journalTitle(entry), category: JOURNAL_CATEGORY, author: entry.author, version: 1, content: journalContent(entry) };
+    tables["docs"] = [doc, journalDoc];
+    const answer = { answer: "La técnica declaró vibración en P-DEMO; quedó pendiente revisar el registro.", sources: [{ title: journalDoc.title, version: 1, author: entry.author }], documented: true, contact: "" };
+    completion.mockResolvedValue({ choices: [{ message: { content: JSON.stringify(answer) } }] });
+    expect(await askMyko("¿Qué registró la técnica en P-DEMO?", [], 1, id)).toEqual(answer);
+    const request = completion.mock.calls[1]?.[0] as { messages: { content: string }[] } | undefined;
+    expect(request?.messages[0]?.content).toContain("Vibración declarada durante relevo.");
+    expect(request?.messages[0]?.content).toContain("NO hechos verificados ni procedimientos aprobados");
+    expect(request?.messages[0]?.content).toContain("v1, autor: Técnica de prueba");
+  });
+
   it.each(AGENT_IDS)("%s consulta la misma evidencia y conserva las reglas de seguridad", async (id) => {
     const result = await askMyko("¿Cómo registro una novedad de mantenimiento?", [], 1, id);
     expect(result).toEqual(documented);

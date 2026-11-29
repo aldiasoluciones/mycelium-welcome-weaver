@@ -1,3 +1,9 @@
+# Diario de operaciones y relevo
+- [x] Añadir registro de turno por texto o dictado, activo, novedades, pendientes y lección.
+- [x] Guardar entradas y citas en la memoria compartida, con bitácora y sin sustituir procedimientos aprobados.
+- [x] Detectar observaciones repetidas del mismo activo en turnos distintos dentro de 30 días y crear una única señal documental por activo y observación.
+- [x] Integrar Diario en Vault e Inicio; verificar dos jornadas ficticias persistentes, consultas reales citadas de los seis agentes, filtro, Bitácora, dictado simulado y vistas 390/631/1280 sin desbordes ni errores; 105 pruebas correctas. Captura de voz humana no verificada en este entorno.
+
 # Inicio, cuidado y conexiones
 - [x] Revisar www.aldiasoluciones.com; enlazar manual público, acceso del personal y Tecnicapp sin afirmar conexión a sistemas privados.
 - [x] Incorporar Inicio explícito y accesos a Cuidado y Conectores.
