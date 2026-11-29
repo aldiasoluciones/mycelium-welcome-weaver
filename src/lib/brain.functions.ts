@@ -135,3 +135,40 @@ export const speakText = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
   });
+
+export const createPulse = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ situation: z.string().trim().min(8).max(1000), area: z.string().max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const row = await supabaseAdmin.from("friction_pulses").insert({ title: data.situation.slice(0, 90), ...data, origin: "manual" }).select("id").single();
+    if (row.error) throw new Error(row.error.message);
+    return { id: row.data.id };
+  });
+
+export const analyzePulse = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const { analyzeFrictionPulse, friendlyAiError } = await import("./brain.server");
+    try { return { ok: true as const, ...(await analyzeFrictionPulse(data.id)) }; }
+    catch (e) { return { ok: false as const, error: friendlyAiError(e) }; }
+  });
+
+export const decidePulse = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid(), action: z.enum(["resolved", "dismissed"]) }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const r = await supabaseAdmin.rpc("decide_friction_pulse", { p_id: data.id, p_action: data.action });
+    if (r.error) throw new Error(r.error.message);
+    return { ok: true };
+  });
+
+export const scanFriction = createServerFn({ method: "POST" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const gaps = await supabaseAdmin.from("gaps").select("id,question,count").eq("status", "open").gte("count", 2).order("count", { ascending: false }).limit(3);
+  if (gaps.error) throw new Error(gaps.error.message);
+  if (!gaps.data.length) return { found: 0 };
+  const rows = gaps.data.map((g) => ({ title: `Duda recurrente · ${g.count} consultas`, situation: g.question, area: "General", origin: "radar", gap_id: g.id }));
+  const r = await supabaseAdmin.from("friction_pulses").upsert(rows, { onConflict: "gap_id", ignoreDuplicates: true }).select("id");
+  if (r.error) throw new Error(r.error.message);
+  return { found: r.data.length };
+});

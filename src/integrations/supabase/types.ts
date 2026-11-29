@@ -131,6 +131,62 @@ export type Database = {
         }
         Relationships: []
       }
+      friction_pulses: {
+        Row: {
+          analyzed_at: string | null
+          answer: string
+          area: string
+          contact: string
+          created_at: string
+          gap_id: string | null
+          id: string
+          origin: string
+          resolved_at: string | null
+          situation: string
+          sources: Json
+          status: string
+          title: string
+        }
+        Insert: {
+          analyzed_at?: string | null
+          answer?: string
+          area?: string
+          contact?: string
+          created_at?: string
+          gap_id?: string | null
+          id?: string
+          origin?: string
+          resolved_at?: string | null
+          situation: string
+          sources?: Json
+          status?: string
+          title: string
+        }
+        Update: {
+          analyzed_at?: string | null
+          answer?: string
+          area?: string
+          contact?: string
+          created_at?: string
+          gap_id?: string | null
+          id?: string
+          origin?: string
+          resolved_at?: string | null
+          situation?: string
+          sources?: Json
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friction_pulses_gap_id_fkey"
+            columns: ["gap_id"]
+            isOneToOne: true
+            referencedRelation: "gaps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gaps: {
         Row: {
           count: number
@@ -262,7 +318,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      decide_friction_pulse: {
+        Args: { p_action: string; p_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

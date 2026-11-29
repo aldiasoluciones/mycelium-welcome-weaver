@@ -41,3 +41,5 @@ use the editor.
 - Assistant answers use Gemini Flash structured JSON with minimal reasoning; sparring keeps its existing model. Why: reduce conversational latency without dropping Vault citations.
 - Voice hands-free is explicitly started by the user, pauses recognition during requests/audio, and resumes after playback; permission errors disable it. Why: avoid repeated taps, echoes, and microphone retry loops.
 - Assistant messages scroll in a bounded pane, never by scrolling the document; neural speech prefetches the remainder after the first sentence. Why: keep controls visible and reduce the initial audio wait.
+- Friction pulses share the brain query and server-function boundary; AI selects server-owned evidence keys, current quotations are revalidated, and human resolution is transactional with a changelog entry. Why: prevent fabricated citations, stale decisions and duplicate resolution counts.
+- The radar surfaces at most three signals from demo cases, manual situations or recurring in-app gaps; no external monitoring or saved-time metric is implied. Why: distinguish verified app activity from unconnected services and estimates.

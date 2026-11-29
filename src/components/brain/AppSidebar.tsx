@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, UserRound, Sparkles, Users, Map, BookOpen, Swords, History } from "lucide-react";
+import { LayoutDashboard, UserRound, Sparkles, Users, Map, BookOpen, Swords, History, Radio } from "lucide-react";
 
 const items = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/pulsos", label: "Pulsos del Bosque", icon: Radio },
   { to: "/perfil", label: "Mi Perfil", icon: UserRound },
   { to: "/asistente", label: "Asistente Vivaz", icon: Sparkles },
   { to: "/roles", label: "Directorio de Roles", icon: Users },

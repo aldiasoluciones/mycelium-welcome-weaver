@@ -104,12 +104,13 @@ function Assistant() {
           <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setSettingsOpen((v) => !v)} aria-label="Ajustes de Myko" aria-expanded={settingsOpen}><Settings2 /></Button>
         </header>
 
-        <div className="flex shrink-0 justify-start py-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 py-2">
           <Button asChild variant="outline">
             <Link to="/perfil" search={{ nuevo: true }} onClick={() => voice.stopSpeaking()}>
               <UserRound className="size-4" /> Activar mi perfil
             </Link>
           </Button>
+          {(brain.data?.pulseStats.pending ?? 0) > 0 && <Button asChild variant="ghost" size="sm"><Link to="/pulsos"><Radar className="size-4" />{brain.data?.pulseStats.pending} pulsos por revisar</Link></Button>}
         </div>
         <div ref={messagesRef} role="log" aria-label="Conversación con Myko" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-3 pr-2">
           {messages.map((m, i) => (

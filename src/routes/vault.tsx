@@ -17,16 +17,18 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/vault")({
   head: () => seo("Vault de Manuales", "La fuente de verdad de Mycelium: cultura, herramientas, seguridad y SOPs."),
+  validateSearch: (search: Record<string, unknown>): { doc?: string } => typeof search["doc"] === "string" ? { doc: search["doc"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(brainQuery),
   component: Vault,
 });
 
 function Vault() {
+  const { doc } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
   const qc = useQueryClient();
   const save = useServerFn(saveDoc);
   const [q, setQ] = useState("");
-  const [selId, setSelId] = useState<string | null>(data.docs[0]?.id ?? null);
+  const [selId, setSelId] = useState<string | null>(doc ?? data.docs[0]?.id ?? null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ title: "", category: "Manual", content: "" });
   const [author, setAuthor] = useState("");

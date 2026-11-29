@@ -15,6 +15,20 @@
       "when": 1795824989146,
       "tag": "0001_collaborator_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795910080439,
+      "tag": "0002_create_friction_pulses",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795910356777,
+      "tag": "0003_surface_recurring_friction",
+      "breakpoints": true
     }
   ]
 }

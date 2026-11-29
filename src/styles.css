@@ -140,7 +140,7 @@ body {
 @utility font-display {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 @utility glass {
@@ -167,3 +167,17 @@ body {
 .prose-vault li { margin: 0.3rem 0; line-height: 1.6; }
 .prose-vault strong { color: var(--amber); font-weight: 600; }
 .prose-vault code { background: var(--secondary); padding: 0.1rem 0.35rem; border-radius: 0.3rem; }
+
+.pulse-filament {
+  stroke: var(--spore);
+  stroke-dasharray: 12 360;
+  animation: signal-flow 5s linear infinite;
+}
+.pulse-card { transition: border-color 180ms ease, transform 180ms ease; }
+.pulse-card:hover { border-color: var(--spore); transform: translateY(-2px); }
+@keyframes signal-flow { to { stroke-dashoffset: -744; } }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-filament { animation: none; stroke-dasharray: none; }
+  .pulse-card { transition: none; }
+  .pulse-card:hover { transform: none; }
+}

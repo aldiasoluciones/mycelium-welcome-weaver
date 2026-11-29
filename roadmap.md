@@ -8,3 +8,8 @@
 - [x] Reactivar la escucha al terminar cada respuesta, con pausa explícita.
 - [x] Mantener esfera y micrófono visibles con mensajes de scroll independiente.
 - [x] Probar conversación real, controles y tamaños móvil/escritorio (micrófono simulado; respuesta y audio reales).
+
+# Pulsos del Bosque
+- [x] Crear señales persistentes, análisis citado y decisiones trazables.
+- [x] Construir radar con tres señales prioritarias, simulación y dashboard.
+- [x] Verificar flujo completo, límites y vistas móvil/escritorio (resolución citada, vacío bloqueado, pulso automático y persistencia; 20 pruebas correctas).
