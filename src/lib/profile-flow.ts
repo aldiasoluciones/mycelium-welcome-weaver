@@ -27,6 +27,7 @@ export const EMPTY_PROFILE: ProfileDraft = {
 export const PROFILE_STEPS = ["Identidad", "Tu lugar en la red", "Faceta profesional", "Faceta humana"] as const;
 
 export const TUTORS: Record<string, string> = {
+  "Mantenimiento industrial": "Bolete",
   Ingeniería: "Maitake",
   Producto: "Celia",
   Ventas: "Truffle",
@@ -37,6 +38,10 @@ export const TUTORS: Record<string, string> = {
 export const AVATARS = ["🍄", "🌱", "🌿", "🌲", "🦔", "🐌", "🦋", "🌙"];
 
 export const AREA_SUGGESTIONS: Record<string, { superpowers: string[]; tools: string[] }> = {
+  "Mantenimiento industrial": {
+    superpowers: ["Planificación preventiva", "Registro de incidencias", "Relevo de turno", "Gestión de activos"],
+    tools: ["Manuales de fabricante", "Órdenes de trabajo", "Historial de activos", "Lista de verificación"],
+  },
   Ingeniería: {
     superpowers: ["Desarrollo web", "APIs", "Bases de datos", "Revisión técnica"],
     tools: ["Editor de código", "Control de versiones", "Consola", "Documentación"],

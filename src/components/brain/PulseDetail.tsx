@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { canResolvePulse, sourcesAreCurrent, type Pulse } from "@/lib/pulses";
 import { pulseOrigin, pulseStatus } from "./PulseCard";
+import { INDUSTRIAL_AREA } from "@/lib/maintenance";
 
 export function PulseDetail({ pulse, docs, analyzing, deciding, onClose, onAnalyze, onDecide }: {
   pulse: Pulse | undefined; docs: { id: string; version: number; content: string }[];
@@ -36,9 +37,9 @@ export function PulseDetail({ pulse, docs, analyzing, deciding, onClose, onAnaly
               </div>
             ))}
             {pulse.sources.length > 0 && !current && <p className="text-sm text-amber" role="alert">La fuente cambió desde este análisis. Vuelve a contrastarla antes de actuar.</p>}
-            <p className="text-xs text-muted-foreground">Propuesta para revisión humana. No se han enviado mensajes ni cambiado permisos externos.</p>
+            <p className="text-xs text-muted-foreground">{pulse.area === INDUSTRIAL_AREA ? "Revisión documental humana. No acredita reparación ni autoriza intervención o arranque del equipo." : "Propuesta para revisión humana. No se han enviado mensajes ni cambiado permisos externos."}</p>
             <div className="flex flex-wrap gap-2 border-t pt-4">
-              {!terminal && canResolvePulse(pulse) && current && <Button disabled={deciding} onClick={() => onDecide(pulse, "resolved")}><Check />{deciding ? "Guardando…" : "Confirmar resolución"}</Button>}
+              {!terminal && canResolvePulse(pulse) && current && <Button disabled={deciding} onClick={() => onDecide(pulse, "resolved")}><Check />{deciding ? "Guardando…" : pulse.area === INDUSTRIAL_AREA ? "Confirmar revisión documental" : "Confirmar resolución"}</Button>}
               {!terminal && <Button variant="outline" disabled={deciding || analyzing} onClick={() => onAnalyze(pulse)}><RefreshCw />{pulse.analyzed_at ? "Reanalizar" : "Consultar Vault"}</Button>}
               {pulse.answer && <Button variant="ghost" size="icon" aria-label="Copiar respuesta y fuentes" title="Copiar respuesta y fuentes" onClick={async () => {
                 try { await navigator.clipboard.writeText(`${pulse.answer}\n${pulse.sources.map((s) => `${s.title} · v${s.version} · ${s.author}\n${s.quote}`).join("\n")}`); toast.success("Respuesta y fuentes copiadas."); }

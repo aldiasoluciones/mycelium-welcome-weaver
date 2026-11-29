@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { brainQuery } from "@/lib/brain-query";
 import { analyzePulse, createPulse, decidePulse, scanFriction } from "@/lib/brain.functions";
 import { priorityPulses, type Pulse } from "@/lib/pulses";
+import { INDUSTRIAL_AREA } from "@/lib/maintenance";
 import { seo } from "@/lib/seo";
 import { PulseCard, pulseOrigin, pulseStatus } from "@/components/brain/PulseCard";
 import { PulseNetwork } from "@/components/brain/PulseNetwork";
@@ -31,8 +32,8 @@ function Pulsos() {
   const [selected, setSelected] = useState<string>();
   const [view, setView] = useState("priority");
   const [situation, setSituation] = useState("");
-  const [area, setArea] = useState("General");
-  const [filter, setFilter] = useState("Todas");
+  const [area, setArea] = useState(INDUSTRIAL_AREA);
+  const [filter, setFilter] = useState(INDUSTRIAL_AREA);
   const invalidate = () => qc.invalidateQueries({ queryKey: ["brain"] });
 
   const analysis = useMutation({
@@ -92,12 +93,12 @@ function Pulsos() {
           <div><p className="text-xs text-amber">UNA SITUACIÓN REAL</p><h2 className="mt-3 font-display text-3xl">Antes de interrumpir,<br />pregunta al bosque.</h2><p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">¿Una duda, un bloqueo o una regla que parece haber cambiado?</p></div>
           <form onSubmit={(e) => { e.preventDefault(); if (situation.trim().length >= 8 && !creation.isPending && !analysis.isPending) creation.mutate(); }} className="space-y-3">
             <label htmlFor="pulse-situation" className="text-sm">¿Qué está pasando?</label>
-            <Textarea id="pulse-situation" value={situation} onChange={(e) => setSituation(e.target.value)} placeholder="Me piden compartir datos de un cliente fuera de las herramientas aprobadas…" maxLength={1000} rows={4} className="bg-card" required minLength={8} />
-            <div className="flex flex-wrap items-center justify-between gap-3"><Select value={area} onValueChange={setArea}><SelectTrigger className="w-40" aria-label="Área de la situación"><SelectValue /></SelectTrigger><SelectContent>{["General", "Ventas", "Ingeniería", "Operaciones", "Cultura", "Marketing"].map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent></Select><Button type="submit" disabled={situation.trim().length < 8 || creation.isPending || analysis.isPending}>{creation.isPending ? <Loader2 className="animate-spin" /> : <Send />}Crear señal</Button></div>
+            <Textarea id="pulse-situation" value={situation} onChange={(e) => setSituation(e.target.value)} placeholder="La bomba tiene dos frecuencias de lubricación distintas y falta el manual vigente del fabricante…" maxLength={1000} rows={4} className="bg-card" required minLength={8} />
+            <div className="flex flex-wrap items-center justify-between gap-3"><Select value={area} onValueChange={setArea}><SelectTrigger className="w-64 max-w-full" aria-label="Área de la situación"><SelectValue /></SelectTrigger><SelectContent>{[INDUSTRIAL_AREA, "General", "Ventas", "Ingeniería", "Operaciones", "Cultura", "Marketing"].map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent></Select><Button type="submit" disabled={situation.trim().length < 8 || creation.isPending || analysis.isPending}>{creation.isPending ? <Loader2 className="animate-spin" /> : <Send />}Crear señal</Button></div>
           </form>
         </div>
       </section>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground"><p>Demo compartida · Vault y dudas de esta app · Sin fuentes externas conectadas</p><Button variant="link" size="sm" asChild><Link to="/bitacora">Bitácora de decisiones <ArrowRight /></Link></Button></footer>
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground"><p>Demo compartida · Sin sensores ni fuentes externas conectadas. Revisar una señal no autoriza una intervención o un arranque.</p><Button variant="link" size="sm" asChild><Link to="/bitacora">Bitácora de decisiones <ArrowRight /></Link></Button></footer>
       <PulseDetail pulse={pulse} docs={data.docs} analyzing={analysis.isPending && analysis.variables === selected} deciding={decision.isPending} onClose={() => setSelected(undefined)} onAnalyze={(p) => analysis.mutate(p.id)} onDecide={(p, action) => decision.mutate({ id: p.id, action })} />
     </div>
   );

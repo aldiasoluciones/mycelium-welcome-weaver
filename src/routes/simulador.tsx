@@ -9,13 +9,15 @@ import { PageHeader } from "@/components/brain/AppSidebar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { MAINTENANCE_SCENARIOS } from "@/lib/maintenance";
 
 export const Route = createFileRoute("/simulador")({
-  head: () => seo("Simulador de Rol", "Practica escenarios reales de tu puesto con Myko y recibe feedback inmediato."),
+  head: () => seo("Prácticas de mantenimiento · Al Día", "Ensaya el relevo, las discrepancias documentales y la comunicación segura de incidencias industriales."),
   component: Simulator,
 });
 
 const SCENARIOS = [
+  ...MAINTENANCE_SCENARIOS.map((scenario) => ({ ...scenario, icon: Wrench })),
   { icon: Briefcase, role: "Ventas (Truffle)", title: "Cliente enterprise exigente", scenario: "Un director de operaciones de una empresa grande quiere una demo mañana y pregunta por la seguridad de sus datos." },
   { icon: Wrench, role: "Ingeniería (Maitake)", title: "Bloqueo técnico", scenario: "Un conector MCP de Google Workspace falla en producción desde hace 3 horas y un colega te pide ayuda." },
   { icon: FileText, role: "Cualquier rol", title: "Documentar una regla", scenario: "Tu líder te pide registrar en el Vault una nueva regla que reemplaza a otra anterior." },
@@ -62,16 +64,16 @@ function Simulator() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader kicker="Sparring con Myko" title="Simulador de Práctica de Rol">Elige un escenario real. Myko interpreta a la contraparte y te da feedback al instante.</PageHeader>
+      <PageHeader kicker="Al Día / Prácticas de planta" title="Simulador de mantenimiento">Casos ficticios · No sustituyen capacitación, permisos ni procedimientos aprobados de planta.</PageHeader>
       {!pick ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {SCENARIOS.map((s) => (
-            <button key={s.title} type="button" onClick={() => start(s)} className="rounded-2xl glass p-6 text-left transition-transform hover:-translate-y-1">
+            <Button variant="outline" key={s.title} type="button" onClick={() => start(s)} className="block h-auto whitespace-normal rounded-lg p-6 text-left">
               <s.icon className="size-6 text-amber" />
               <p className="mt-4 font-display text-2xl">{s.title}</p>
               <p className="text-xs uppercase tracking-wider text-spore">{s.role}</p>
               <p className="mt-2 text-sm text-muted-foreground">{s.scenario}</p>
-            </button>
+            </Button>
           ))}
         </div>
       ) : (

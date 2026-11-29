@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AGENT_IDS = ["myko", "maitake", "celia", "truffle", "spore"] as const;
+export const AGENT_IDS = ["myko", "maitake", "celia", "truffle", "spore", "bolete"] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
 
 export type Agent = {
@@ -14,6 +14,15 @@ export type Agent = {
 };
 
 export const AGENT_BY_ID: Record<AgentId, Agent> = {
+  bolete: {
+    id: "bolete",
+    name: "Bolete",
+    avatar: "🛠️",
+    area: "Mantenimiento industrial",
+    description: "Conecta activos, incidencias y manuales con el responsable de planta.",
+    identity: "el agente de mantenimiento de maquinaria y plantas industriales de Mycelium para Al Día",
+    lens: "Enfócate en hojas de vida de activos, mantenimiento preventivo, relevo de turno y discrepancias documentales. Formula hipótesis solo como hipótesis. Cita el Vault y distingue ejemplos de procedimientos aprobados. Nunca inventes parámetros, instrucciones de intervención ni autorices arranques.",
+  },
   myko: {
     id: "myko",
     name: "Myko",

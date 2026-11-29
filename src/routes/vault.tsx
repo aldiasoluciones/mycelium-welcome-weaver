@@ -19,7 +19,7 @@ import { EasyReading } from "@/components/brain/EasyReading";
 import { useAnnouncements } from "@/hooks/use-announcements";
 
 export const Route = createFileRoute("/vault")({
-  head: () => seo("Vault de Manuales", "La fuente de verdad de Mycelium: cultura, herramientas, seguridad y SOPs."),
+  head: () => seo("Vault técnico · Mycelium Al Día", "Memoria técnica industrial, hojas de vida y documentos versionados; ejemplos diferenciados de procedimientos aprobados."),
   validateSearch: (search: Record<string, unknown>): { doc?: string } => typeof search["doc"] === "string" ? { doc: search["doc"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(brainQuery),
   component: Vault,
@@ -61,7 +61,7 @@ function Vault() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader kicker="Vault as ground truth" title="El Vault">Si no está en el Vault, no existe. Todo cambio queda versionado y Myko lo aprende al instante.</PageHeader>
+      <PageHeader kicker="Al Día / Memoria técnica" title="El Vault">Manuales y memoria de planta. Los documentos DEMO están pendientes de validación y no autorizan trabajo real.</PageHeader>
       <VaultNavigation active="manuals" openGaps={openGaps.length} />
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-4">

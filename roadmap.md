@@ -1,3 +1,9 @@
+# Adaptación industrial · Al Día
+- [x] Activar Bolete, tutor industrial y casos de práctica.
+- [x] Añadir cuatro plantillas técnicas DEMO y tres señales industriales con trazabilidad.
+- [x] Verificar consulta real citada, revisión documental persistente, discrepancia sin intervalo inventado, práctica de fuga hidráulica y vistas móvil/escritorio sin desbordes; 69 pruebas correctas.
+- [ ] Incorporar manuales aprobados de planta (pendiente de archivo del usuario).
+
 # Corrección del asistente
 - [x] Evitar entrevistas de perfil que no guardan los datos.
 - [x] Diagnosticar y corregir el fallo «se me enredaron las hifas» al responder.

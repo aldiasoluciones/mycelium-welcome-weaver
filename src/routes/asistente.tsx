@@ -20,9 +20,10 @@ import { EasyReading } from "@/components/brain/EasyReading";
 import { useAnnouncements } from "@/hooks/use-announcements";
 import { VoiceCaptions } from "@/components/brain/VoiceCaptions";
 import { getAgent, isAgentId, type Agent, type AgentId } from "@/lib/agents";
+import { INDUSTRIAL_SUGGESTIONS } from "@/lib/maintenance";
 
 export const Route = createFileRoute("/asistente")({
-  head: () => seo("Agentes de Mycelium", "Conversa con Myko, Maitake, Celia, Truffle o Spore usando la memoria citada del Vault."),
+  head: () => seo("Agentes de Mycelium · Al Día", "Consulta a Bolete sobre mantenimiento industrial y conversa con la colonia usando fuentes citadas del Vault."),
   validateSearch: (search: Record<string, unknown>): { agente?: AgentId } => {
     const agent = search["agente"];
     return isAgentId(agent) ? { agente: agent } : {};
@@ -197,7 +198,7 @@ function Assistant() {
           {mutation.isPending && <div className="glass inline-block rounded-2xl px-4 py-3 text-muted-foreground">{agent.name} está pensando…</div>}
           {messages.length < 3 && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {SUGGESTIONS.map((suggestion) => (
+              {(agentId === "bolete" ? INDUSTRIAL_SUGGESTIONS : SUGGESTIONS).map((suggestion) => (
                 <Button key={suggestion} type="button" variant="outline" size="sm" onClick={() => send(suggestion)} className="h-auto whitespace-normal text-left text-xs">{suggestion}</Button>
               ))}
             </div>
