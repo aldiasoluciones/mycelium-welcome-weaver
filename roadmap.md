@@ -1,3 +1,11 @@
+# Inicio, cuidado y conexiones
+- [ ] Incorporar Inicio explícito y accesos a Cuidado y Conectores.
+- [ ] Construir chequeo privado, pausas guiadas, hidratación y reconocimiento personal.
+- [ ] Mostrar todas las fuentes con estados veraces y requisitos de conexión.
+- [ ] Autorizar conexiones documentales y de comunicación (requiere autorización del usuario).
+- [ ] Conectar gestión de mantenimiento y sensores (requiere dirección y acceso de los sistemas de Al Día).
+- [ ] Verificar los flujos y vistas accesibles.
+
 # Adaptación industrial · Al Día
 - [x] Alinear los seis agentes y sus consultas a las novedades de Al Día; 36 pruebas correctas, seis respuestas reales citadas, vacío registrado y selección por toque/flechas sin errores ni desbordes en móvil/escritorio.
 - [x] Activar Bolete, tutor industrial y casos de práctica.

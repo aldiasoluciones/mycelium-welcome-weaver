@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AsistenteRouteImport } from './routes/asistente'
 import { Route as BitacoraRouteImport } from './routes/bitacora'
+import { Route as ConectoresRouteImport } from './routes/conectores'
+import { Route as CuidadoRouteImport } from './routes/cuidado'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PulsosRouteImport } from './routes/pulsos'
 import { Route as RolesRouteImport } from './routes/roles'
@@ -32,6 +34,16 @@ const AsistenteRoute = AsistenteRouteImport.update({
 const BitacoraRoute = BitacoraRouteImport.update({
   id: '/bitacora',
   path: '/bitacora',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConectoresRoute = ConectoresRouteImport.update({
+  id: '/conectores',
+  path: '/conectores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuidadoRoute = CuidadoRouteImport.update({
+  id: '/cuidado',
+  path: '/cuidado',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -69,6 +81,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/conectores': typeof ConectoresRoute
+  '/cuidado': typeof CuidadoRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -80,6 +94,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/conectores': typeof ConectoresRoute
+  '/cuidado': typeof CuidadoRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -92,6 +108,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/asistente': typeof AsistenteRoute
   '/bitacora': typeof BitacoraRoute
+  '/conectores': typeof ConectoresRoute
+  '/cuidado': typeof CuidadoRoute
   '/perfil': typeof PerfilRoute
   '/pulsos': typeof PulsosRoute
   '/roles': typeof RolesRoute
@@ -105,6 +123,8 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/conectores'
+    | '/cuidado'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -116,6 +136,8 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/conectores'
+    | '/cuidado'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -127,6 +149,8 @@ export interface FileRouteTypes {
     | '/'
     | '/asistente'
     | '/bitacora'
+    | '/conectores'
+    | '/cuidado'
     | '/perfil'
     | '/pulsos'
     | '/roles'
@@ -139,6 +163,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AsistenteRoute: typeof AsistenteRoute
   BitacoraRoute: typeof BitacoraRoute
+  ConectoresRoute: typeof ConectoresRoute
+  CuidadoRoute: typeof CuidadoRoute
   PerfilRoute: typeof PerfilRoute
   PulsosRoute: typeof PulsosRoute
   RolesRoute: typeof RolesRoute
@@ -168,6 +194,20 @@ declare module '@tanstack/react-router' {
       path: '/bitacora'
       fullPath: '/bitacora'
       preLoaderRoute: typeof BitacoraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conectores': {
+      id: '/conectores'
+      path: '/conectores'
+      fullPath: '/conectores'
+      preLoaderRoute: typeof ConectoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cuidado': {
+      id: '/cuidado'
+      path: '/cuidado'
+      fullPath: '/cuidado'
+      preLoaderRoute: typeof CuidadoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -219,6 +259,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AsistenteRoute: AsistenteRoute,
   BitacoraRoute: BitacoraRoute,
+  ConectoresRoute: ConectoresRoute,
+  CuidadoRoute: CuidadoRoute,
   PerfilRoute: PerfilRoute,
   PulsosRoute: PulsosRoute,
   RolesRoute: RolesRoute,

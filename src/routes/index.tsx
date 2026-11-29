@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, CheckCircle2, GitBranch, Radio } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, GitBranch, Radio, Heart, Cable } from "lucide-react";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
 import { Progress } from "@/components/ui/progress";
@@ -9,7 +9,7 @@ import { PulseNetwork } from "@/components/brain/PulseNetwork";
 import { priorityPulses } from "@/lib/pulses";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("Mycelium · Memoria activa", "Pulsos del Bosque: fricciones del equipo, respuestas revisadas desde el Vault y progreso de onboarding en Mycelium."),
+  head: () => seo("Inicio · Al Día", "Tu inicio en Mycelium para Al Día: novedades de mantenimiento, cuidado personal, fuentes de la red y onboarding."),
   loader: ({ context }) => context.queryClient.ensureQueryData(brainQuery),
   component: Dashboard,
 });
@@ -27,9 +27,13 @@ function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
-        <div><p className="flex items-center gap-2 text-xs text-spore"><GitBranch className="size-4" />MEMORIA ACTIVA / AL DÍA</p><h1 className="mt-3 font-display text-4xl sm:text-5xl">Mycelium</h1></div>
+        <div><p className="flex items-center gap-2 text-xs text-spore"><GitBranch className="size-4" />AL DÍA · POWERED BY ALJ</p><h1 className="mt-3 font-display text-4xl sm:text-5xl">Mycelium</h1><p className="mt-2 text-sm text-muted-foreground">El turno empieza con las personas.</p></div>
         <Button variant="outline" asChild><Link to="/perfil" search={{ nuevo: true }}>Activar mi perfil <ArrowRight /></Link></Button>
       </header>
+      <section className="grid gap-4 border-b py-5 sm:grid-cols-2" aria-label="Cuidado y fuentes">
+        <Link to="/cuidado" className="flex min-w-0 items-center gap-4 py-3 transition-colors hover:text-spore"><Heart className="size-7 shrink-0 text-amber" /><span className="min-w-0 flex-1"><span className="block font-display text-xl">Tu cuidado personal</span><span className="mt-1 block text-xs text-muted-foreground">¿Cómo llegas hoy? · Espacio privado</span></span><ArrowRight className="size-4 shrink-0" /></Link>
+        <Link to="/conectores" className="flex min-w-0 items-center gap-4 py-3 transition-colors hover:text-spore"><Cable className="size-7 shrink-0 text-spore" /><span className="min-w-0 flex-1"><span className="block font-display text-xl">Fuentes de la red</span><span className="mt-1 block text-xs text-muted-foreground">Documentos, comunicación, activos y sensores</span></span><ArrowRight className="size-4 shrink-0" /></Link>
+      </section>
       <section className="border-b py-6 sm:py-8">
         <p className="text-xs text-amber">PULSOS DEL BOSQUE</p>
         <div className="mt-4 grid items-center gap-3 sm:grid-cols-[0.9fr_1.1fr]">
