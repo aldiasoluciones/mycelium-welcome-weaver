@@ -4,7 +4,7 @@ import { sourcesAreCurrent, type Pulse } from "./pulses";
 import { selectEvidence, vaultEvidence } from "./pulse-evidence";
 import { z } from "zod";
 import { validateEasyReading, type EasyReadingInput } from "./easy-reading";
-import { getAgent, type AgentId } from "./agents";
+import { agentContext, type AgentId } from "./agents";
 import { MAINTENANCE_SAFETY } from "./maintenance";
 
 export async function simplifyReading(input: EasyReadingInput) {
@@ -106,20 +106,17 @@ export type AskResult = {
 
 export async function askMyko(question: string, history: { role: "user" | "assistant"; text: string }[], humor: number, agentId: AgentId): Promise<AskResult> {
   const brain = await loadBrain();
-  const agent = getAgent(agentId);
   const vault = [
-    ...brain.docs.map((d) => `### MANUAL: ${d.title} (v${d.version}, autor: ${d.author}, categoría: ${d.category})\n${d.content}`),
+    ...brain.docs.map((d) => `### MANUAL: ${d.title} (v${d.version}, autor: ${d.author}, categoría: ${d.category}, actualizado: ${d.updated_at}; esta es la fecha del registro, no necesariamente la fecha de vigencia)\n${d.content}`),
     ...brain.roles.map((r) => `### ROL: ${r.name} — ${r.title} (área ${r.area}${r.agent ? `, agente ${r.agent}` : ""})\nResumen: ${r.summary}\nResponsabilidades: ${r.responsibilities.join("; ")}\nEntregables: ${r.deliverables.join("; ")}\nHerramientas: ${r.tools.join("; ")}\nCómo colaborar: ${r.collaborate}\nContacto: ${r.contact}`),
     `### HOJA DE RUTA\n${brain.milestones.map((m) => `- ${m.title} (${m.period}, ${m.status}): ${m.description}`).join("\n")}`,
     ...brain.profiles.map((p) => `### PERFIL DE COLABORADOR: ${p.name} — ${p.title} (área ${p.area}, tutor ${p.tutor})\nBio: ${p.bio}\nSuperpoderes: ${p.superpowers.join("; ")}\nRitual: ${p.ritual}\nCómo colaborar: ${p.collaborate}\nHerramientas: ${p.tools.join("; ")}\nContacto: ${p.contact}`),
     `### ONBOARDING\n${brain.tasks.map((t) => `- ${t.phase}: ${t.title} — ${t.description}`).join("\n")}`,
   ].join("\n\n");
-  const instructions = `Eres ${agent.name}, ${agent.identity}: un hongo vivaz que habla español, estilo asistente de voz (respuestas breves de 2 a 3 frases, fáciles de escuchar, sin markdown pesado; amplía solo cuando el usuario lo pida). ${HUMOR[humor] ?? HUMOR[1]}
-Tu especialidad: ${agent.lens}
-${MAINTENANCE_SAFETY}
-Si la pregunta pertenece a otra especialidad, respóndela igualmente cuando el Vault la documente; no simules derivaciones, acciones ni capacidades externas.
+  const instructions = `${agentContext(agentId)}
+Habla español como un hongo vivaz, estilo asistente de voz (respuestas breves de 2 a 3 frases, fáciles de escuchar, sin markdown pesado; amplía solo cuando el usuario lo pida). ${HUMOR[humor] ?? HUMOR[1]}
 REGLAS ESTRICTAS:
-- Sobre Mycelium responde SOLO con hechos del VAULT de abajo. No inventes nombres, fechas, cifras ni procesos.
+- Sobre Al Día, Mycelium y cualquier novedad de mantenimiento responde SOLO con hechos del VAULT de abajo. No inventes nombres, fechas, cifras ni procesos. Cita las fuentes usadas y menciona la fecha documentada cuando sea relevante; no confundas actualización con vigencia ni supongas cuál de dos reglas contradictorias está aprobada.
 - En "sources" lista exactamente los manuales o roles usados, con su título, versión (roles = 1) y autor (para roles, el nombre del rol).
 - Si la respuesta no está en el VAULT: documented=false, reconócelo con gracia, y en "contact" indica la persona o rol del VAULT más adecuado y su canal. Si sí está: documented=true y contact="".
 - Saludos o charla trivial: responde con personalidad, documented=true, sources vacío.

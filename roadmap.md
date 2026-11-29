@@ -1,4 +1,5 @@
 # Adaptación industrial · Al Día
+- [x] Alinear los seis agentes y sus consultas a las novedades de Al Día; 36 pruebas correctas, seis respuestas reales citadas, vacío registrado y selección por toque/flechas sin errores ni desbordes en móvil/escritorio.
 - [x] Activar Bolete, tutor industrial y casos de práctica.
 - [x] Añadir cuatro plantillas técnicas DEMO y tres señales industriales con trazabilidad.
 - [x] Verificar consulta real citada, revisión documental persistente, discrepancia sin intervalo inventado, práctica de fuga hidráulica y vistas móvil/escritorio sin desbordes; 69 pruebas correctas.

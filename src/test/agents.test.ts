@@ -31,4 +31,15 @@ describe("Agentes de Mycelium", () => {
     expect(agentIdSchema.safeParse("truffle").success).toBe(true);
     expect(agentIdSchema.safeParse("agente-inventado").success).toBe(false);
   });
+
+  it.each([
+    ["myko", "Operaciones y onboarding"],
+    ["maitake", "Ingeniería y confiabilidad"],
+    ["celia", "Procesos y gestión"],
+    ["truffle", "Contratos y proveedores"],
+    ["spore", "Comunicación interna y seguridad"],
+    ["bolete", "Mantenimiento industrial"],
+  ] as const)("asigna a %s su especialidad de mantenimiento", (id, area) => {
+    expect(getAgent(id).area).toBe(area);
+  });
 });

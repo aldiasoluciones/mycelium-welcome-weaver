@@ -20,10 +20,9 @@ import { EasyReading } from "@/components/brain/EasyReading";
 import { useAnnouncements } from "@/hooks/use-announcements";
 import { VoiceCaptions } from "@/components/brain/VoiceCaptions";
 import { getAgent, isAgentId, type Agent, type AgentId } from "@/lib/agents";
-import { INDUSTRIAL_SUGGESTIONS } from "@/lib/maintenance";
 
 export const Route = createFileRoute("/asistente")({
-  head: () => seo("Agentes de Mycelium · Al Día", "Consulta a Bolete sobre mantenimiento industrial y conversa con la colonia usando fuentes citadas del Vault."),
+  head: () => seo("Agentes de Mycelium · Al Día", "Consulta las novedades de mantenimiento de Al Día con seis agentes especializados y fuentes citadas del Vault."),
   validateSearch: (search: Record<string, unknown>): { agente?: AgentId } => {
     const agent = search["agente"];
     return isAgentId(agent) ? { agente: agent } : {};
@@ -34,12 +33,11 @@ export const Route = createFileRoute("/asistente")({
 type Msg = { role: "user" | "assistant"; text: string; agent?: string; sources?: { title: string; version: number; author: string }[]; gap?: string };
 
 const HUMOR_LABEL = ["Sobrio", "Vivaz", "Modo fiesta fúngica"];
-const SUGGESTIONS = ["¿Qué significa 'Vault as ground truth'?", "¿Con quién hablo antes de contactar un cliente enterprise?", "¿Qué hago en mi primera semana?", "¿Cuál es la política de vacaciones?"];
 
 function greeting(agent: Agent, needsProfile: boolean) {
   if (agent.id === "myko") return needsProfile
     ? "¡Hola! Soy Myko. Antes de todo, activemos tu perfil en un minuto: toca Mi perfil y arrancamos con tu nombre."
-    : "¡Hola! Soy Myko, la red subterránea que lo conecta todo. ¿Activamos tu perfil o exploramos el Vault?";
+    : "¡Hola! Soy Myko. ¿Activamos tu perfil o revisamos las novedades de mantenimiento de Al Día?";
   return `¡Hola! Soy ${agent.name}. ${agent.description} ¿Qué quieres resolver?`;
 }
 
@@ -198,7 +196,7 @@ function Assistant() {
           {mutation.isPending && <div className="glass inline-block rounded-2xl px-4 py-3 text-muted-foreground">{agent.name} está pensando…</div>}
           {messages.length < 3 && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {(agentId === "bolete" ? INDUSTRIAL_SUGGESTIONS : SUGGESTIONS).map((suggestion) => (
+              {agent.suggestions.map((suggestion) => (
                 <Button key={suggestion} type="button" variant="outline" size="sm" onClick={() => send(suggestion)} className="h-auto whitespace-normal text-left text-xs">{suggestion}</Button>
               ))}
             </div>
