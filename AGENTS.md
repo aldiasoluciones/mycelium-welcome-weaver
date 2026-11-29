@@ -50,3 +50,5 @@ use the editor.
 - Specialist agents use validated IDs and shared definitions in src/lib/agents.ts; selection changes identity and lens, never the Vault evidence/citation rules. Global and voice shortcuts ignore open dialogs and repeated keys. Why: keep every agent trustworthy and motor interactions predictable.
 - Agent context and suggested questions share src/lib/agents.ts; askMyko applies that context to every agent with a fresh Vault read. Why: keep all specialties aligned without divergent company or safety rules.
 - Industrial cases and safety instructions share src/lib/maintenance.ts across chat, radar and simulator; demo documents never authorize intervention or restart. Why: keep industrial examples separate from approved asset procedures.
+- Care data uses opt-in validated local storage, never profiles, AI or connectors. Why: wellbeing is private in this shared demo.
+- Connector status stays pending until real access is verified. Why: a catalog is not a live integration.

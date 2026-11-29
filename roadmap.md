@@ -1,10 +1,11 @@
 # Inicio, cuidado y conexiones
-- [ ] Incorporar Inicio explícito y accesos a Cuidado y Conectores.
-- [ ] Construir chequeo privado, pausas guiadas, hidratación y reconocimiento personal.
-- [ ] Mostrar todas las fuentes con estados veraces y requisitos de conexión.
-- [ ] Autorizar conexiones documentales y de comunicación (requiere autorización del usuario).
+- [x] Revisar www.aldiasoluciones.com; enlazar manual público, acceso del personal y Tecnicapp sin afirmar conexión a sistemas privados.
+- [x] Incorporar Inicio explícito y accesos a Cuidado y Conectores.
+- [x] Construir chequeo privado, pausas guiadas, hidratación y reconocimiento personal.
+- [x] Mostrar todas las fuentes con estados veraces y requisitos de conexión.
+- [ ] Autorizar conexiones documentales y de comunicación (Google Drive y SharePoint rechazados; las fuentes externas quedan pendientes de autorización del usuario).
 - [ ] Conectar gestión de mantenimiento y sensores (requiere dirección y acceso de los sistemas de Al Día).
-- [ ] Verificar los flujos y vistas accesibles.
+- [x] Verificar chequeo, guardado voluntario, restauración, borrado privado, temporizador, requisitos, filtros y navegación; vistas 390/631/1280 sin desbordes ni errores.
 
 # Adaptación industrial · Al Día
 - [x] Alinear los seis agentes y sus consultas a las novedades de Al Día; 36 pruebas correctas, seis respuestas reales citadas, vacío registrado y selección por toque/flechas sin errores ni desbordes en móvil/escritorio.
