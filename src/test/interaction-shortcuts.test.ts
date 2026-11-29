@@ -9,7 +9,7 @@ const base = { altKey: true, ctrlKey: false, metaKey: false, shiftKey: false, re
 describe("Atajos de interacción", () => {
   it.each([
     ["Digit1", "/asistente"],
-    ["Digit2", "/roles"],
+    ["Digit2", "/pulsos"],
     ["Digit3", "/vault"],
   ] as const)("abre el destino principal con Alt+%s", (code, destination) => {
     expect(navigationShortcut({ ...base, code })).toBe(destination);

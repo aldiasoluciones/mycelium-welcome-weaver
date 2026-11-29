@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import { PRIMARY_NAVIGATION, type PrimaryDestination } from "@/lib/navigation";
 
-export type NavigationShortcut = "/asistente" | "/roles" | "/vault";
+export type NavigationShortcut = PrimaryDestination;
 
 type ShortcutEvent = Pick<KeyboardEvent, "code" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "repeat">;
 
@@ -10,10 +11,8 @@ function modified(event: ShortcutEvent) {
 
 export function navigationShortcut(event: ShortcutEvent): NavigationShortcut | null {
   if (!modified(event)) return null;
-  if (event.code === "Digit1") return "/asistente";
-  if (event.code === "Digit2") return "/roles";
-  if (event.code === "Digit3") return "/vault";
-  return null;
+  const index = ["Digit1", "Digit2", "Digit3"].indexOf(event.code);
+  return PRIMARY_NAVIGATION[index]?.to ?? null;
 }
 
 function dialogIsOpen() {

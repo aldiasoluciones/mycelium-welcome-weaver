@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar, Settings2, Pause, Play, Map, Swords } from "lucide-react";
+import { Mic, MicOff, UserRound, Send, Volume2, VolumeX, BookMarked, Radar, Settings2, Pause, Play, NotebookPen } from "lucide-react";
 import { ask } from "@/lib/brain.functions";
 import { brainQuery } from "@/lib/brain-query";
 import { seo } from "@/lib/seo";
@@ -132,7 +132,7 @@ function Assistant() {
   };
 
   return (
-    <div className="relative mx-auto grid h-[calc(100dvh-11rem)] min-h-80 max-w-6xl gap-6 md:h-[calc(100dvh-10rem)] lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="relative mx-auto grid h-[calc(100dvh-11rem)] min-h-80 max-w-4xl gap-6 md:h-[calc(100dvh-10rem)]">
       <section className="flex min-h-0 min-w-0 flex-col">
         <header className="flex shrink-0 items-center gap-3 border-b border-border pb-3">
           <div className="shrink-0"><Orb state={state} size={72} onClick={toggleConversation} /></div>
@@ -148,7 +148,7 @@ function Assistant() {
           <Button type="button" variant={voice.handsFree ? "secondary" : "outline"} size="icon" disabled={!voice.supported.listen} onClick={toggleConversation} aria-pressed={voice.handsFree} aria-keyshortcuts="Alt+M" aria-label={voice.handsFree ? "Pausar manos libres" : "Iniciar manos libres"} title={voice.handsFree ? "Pausar manos libres (Alt+M)" : "Iniciar manos libres (Alt+M)"}>
             {voice.handsFree ? <Pause /> : <Mic />}
           </Button>
-          <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setSettingsOpen((value) => !value)} aria-label={`Ajustes de ${agent.name}`} aria-expanded={settingsOpen}><Settings2 /></Button>
+          <Button type="button" variant="ghost" size="icon" onClick={() => setSettingsOpen((value) => !value)} aria-label={`Ajustes de ${agent.name}`} aria-expanded={settingsOpen}><Settings2 /></Button>
         </header>
 
         <AgentSelector value={agentId} onChange={selectAgent} disabled={mutation.isPending} />
@@ -161,12 +161,8 @@ function Assistant() {
             </Link>
           </Button>
           <Button asChild variant="ghost" size="sm">
-            <Link to="/ruta" onClick={() => voice.stopSpeaking()}><Map className="size-4" /> Mi ruta</Link>
+            <Link to="/diario" search={{ nuevo: true }} onClick={() => voice.stopSpeaking()}><NotebookPen className="size-4" /> Registrar relevo</Link>
           </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/simulador" onClick={() => voice.stopSpeaking()}><Swords className="size-4" /> Practicar</Link>
-          </Button>
-          {(brain.data?.pulseStats.pending ?? 0) > 0 && <Button asChild variant="ghost" size="sm"><Link to="/pulsos"><Radar className="size-4" />{brain.data?.pulseStats.pending} pulsos por revisar</Link></Button>}
         </div>
         <div ref={messagesRef} role="log" aria-live="off" aria-label={`Conversación con ${agent.name}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain py-3 pr-2">
           {messages.map((message, index) => (
@@ -211,7 +207,7 @@ function Assistant() {
         </form>
       </section>
 
-      <aside className={`${settingsOpen ? "block" : "hidden"} absolute right-0 top-24 z-30 max-h-[70dvh] w-72 max-w-full space-y-5 overflow-y-auto rounded-lg border border-border bg-background p-4 lg:static lg:block lg:max-h-full lg:w-auto lg:border-0 lg:p-0`}>
+      <aside aria-label={`Ajustes de ${agent.name}`} className={`${settingsOpen ? "block" : "hidden"} absolute right-0 top-24 z-30 max-h-[70dvh] w-72 max-w-full space-y-5 overflow-y-auto rounded-lg border border-border bg-background p-4`}>
         <div className="border-b border-border pb-5">
           <p className="text-sm font-medium">{agent.area}</p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{agent.description}</p>

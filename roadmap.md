@@ -1,3 +1,8 @@
+# Foco y simplificación radical
+- [x] Centrar navegación y atajos en Myko, Radar y Vault, conservando espacios secundarios y accesibilidad.
+- [x] Reducir Inicio y los controles visibles de Myko; incorporar Registrar relevo en Myko y Radar con apertura directa del formulario.
+- [x] Verificar navegación completa, preferencias incluyentes y doce vistas a 390/631/1280 px sin desbordes ni errores; 29 pruebas correctas.
+
 # Diario de operaciones y relevo
 - [x] Añadir registro de turno por texto o dictado, activo, novedades, pendientes y lección.
 - [x] Guardar entradas y citas en la memoria compartida, con bitácora y sin sustituir procedimientos aprobados.

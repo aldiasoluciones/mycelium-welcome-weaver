@@ -15,14 +15,16 @@ import { useAnnouncements } from "@/hooks/use-announcements";
 
 export const Route = createFileRoute("/diario")({
   head: () => seo("Diario de operaciones y relevo · Al Día", "Registra la jornada de mantenimiento por voz o texto, conserva novedades y pendientes para el relevo y consulta fuentes atribuidas en Mycelium."),
+  validateSearch: (search: Record<string, unknown>): { nuevo?: boolean } => search["nuevo"] === true || search["nuevo"] === "true" ? { nuevo: true } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(brainQuery),
   component: Journal,
 });
 
 function Journal() {
+  const { nuevo } = Route.useSearch();
   const { data } = useSuspenseQuery(brainQuery);
   const { announce } = useAnnouncements();
-  const [creating, setCreating] = useState(data.journals.length === 0);
+  const [creating, setCreating] = useState(nuevo === true || data.journals.length === 0);
   const [selectedId, setSelectedId] = useState<string | null>(data.journals[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const [date, setDate] = useState("");

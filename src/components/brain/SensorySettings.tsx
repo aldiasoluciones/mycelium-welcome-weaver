@@ -62,7 +62,7 @@ export function SensorySettings() {
       <section aria-labelledby={`${id}-shortcuts`} className="border-t border-border pt-3">
         <h3 id={`${id}-shortcuts`} className="text-sm font-medium">Atajos de teclado</h3>
         <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + 1 / 2 / 3</kbd></dt><dd>Myko, La Red y El Vault</dd>
+          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + 1 / 2 / 3</kbd></dt><dd>Myko, El Radar y El Vault</dd>
           <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + M</kbd></dt><dd>Activar o pausar el micrófono</dd>
           <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + S</kbd></dt><dd>Pausar o reanudar la locución</dd>
           <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Escape</kbd></dt><dd>Detener voz y micrófono</dd>

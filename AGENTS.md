@@ -54,3 +54,4 @@ use the editor.
 - Connector status stays pending until real access is verified. Why: a catalog is not a live integration.
 - Journal saves atomically append Vault evidence, audit and deduplicated turn-pattern signals via a service-only RPC. Why: retries must not duplicate unverified observations.
 - Brand assets use official CDN asset pointers and a local SVG favicon; global typography and palette remain CSS tokens beneath sensory overrides. Why: keep branding consistent without overriding personal accessibility preferences.
+- Primary navigation and keyboard destinations share src/lib/navigation.ts; secondary areas retain their URLs through an overflow menu. Why: simplify the main flow without breaking accessibility or existing links.

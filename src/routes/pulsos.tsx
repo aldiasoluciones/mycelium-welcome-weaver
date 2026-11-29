@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { ArrowRight, Check, GitBranch, History, Loader2, Radar, ScanLine, Send } from "lucide-react";
+import { ArrowRight, Check, GitBranch, History, Loader2, Radar, ScanLine, Send, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { brainQuery } from "@/lib/brain-query";
 import { analyzePulse, createPulse, decidePulse, scanFriction } from "@/lib/brain.functions";
@@ -65,8 +65,8 @@ function Pulsos() {
   return (
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
-        <div><p className="flex items-center gap-2 text-xs text-spore"><GitBranch className="size-4" />MYCELIUM / MEMORIA ACTIVA</p><h1 className="mt-3 font-display text-3xl sm:text-4xl">Pulsos del Bosque</h1></div>
-        <Button variant="outline" disabled={scanning.isPending} onClick={() => scanning.mutate()}>{scanning.isPending ? <Loader2 className="animate-spin" /> : <ScanLine />}Revisar recurrencias</Button>
+        <div><p className="flex items-center gap-2 text-xs text-spore"><GitBranch className="size-4" />AL DÍA · POWERED BY ALJ</p><h1 className="mt-3 font-display text-3xl sm:text-4xl">El Radar</h1><p className="mt-2 text-sm text-muted-foreground">Pulsos del Bosque · Novedades entre turnos</p></div>
+        <div className="flex flex-wrap gap-2"><Button asChild><Link to="/diario" search={{ nuevo: true }}><NotebookPen />Registrar relevo</Link></Button><Button variant="outline" disabled={scanning.isPending} onClick={() => scanning.mutate()}>{scanning.isPending ? <Loader2 className="animate-spin" /> : <ScanLine />}Revisar recurrencias</Button></div>
       </header>
 
       <section className="grid items-center gap-4 border-b py-7 sm:grid-cols-[0.8fr_1.2fr]">
