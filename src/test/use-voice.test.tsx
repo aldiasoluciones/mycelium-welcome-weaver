@@ -129,4 +129,21 @@ describe("Myko hands-free turns", () => {
     });
     expect(onFinal).toHaveBeenCalledExactlyOnceWith("¿Qué es el Vault?");
   });
+
+  it("pauses and resumes the current neural audio without restarting it", async () => {
+    const { result } = renderHook(() => useVoice(vi.fn()));
+    let playback: Promise<void> = Promise.resolve();
+    await act(async () => { playback = result.current.speak("Una respuesta para pausar."); await Promise.resolve(); });
+    const audio = TestAudio.latest;
+    expect(audio?.play).toHaveBeenCalledTimes(1);
+    act(() => result.current.togglePause());
+    expect(audio?.pause).toHaveBeenCalledTimes(1);
+    expect(result.current.paused).toBe(true);
+    expect(result.current.caption).toBe("Una respuesta para pausar.");
+    await act(async () => { result.current.togglePause(); await Promise.resolve(); });
+    expect(audio?.play).toHaveBeenCalledTimes(2);
+    expect(result.current.paused).toBe(false);
+    act(() => result.current.stopSpeaking());
+    await act(async () => { await playback; });
+  });
 });

@@ -19,6 +19,7 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
   const [supported, setSupported] = useState({ listen: false, speak: false });
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [error, setError] = useState("");
@@ -37,6 +38,7 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
 
   const cancelAudio = useCallback(() => {
     setCaption("");
+    setPaused(false);
     audioRef.current?.pause();
     audioRef.current = null;
     window.speechSynthesis?.cancel();
@@ -125,6 +127,27 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
     setPreparing(false);
   }, [cancelAudio]);
 
+  const togglePause = useCallback(() => {
+    if (!speaking || preparing) return;
+    if (!paused) {
+      audioRef.current?.pause();
+      window.speechSynthesis?.pause();
+      setPaused(true);
+      return;
+    }
+    setError("");
+    const audio = audioRef.current;
+    if (audio) {
+      void audio.play().then(() => setPaused(false)).catch(() => {
+        setError("No se pudo reanudar la voz. Puedes seguir leyendo la respuesta.");
+        stopSpeaking();
+      });
+    } else {
+      window.speechSynthesis?.resume();
+      setPaused(false);
+    }
+  }, [paused, preparing, speaking, stopSpeaking]);
+
   const pauseConversation = useCallback(() => {
     setHandsFree(false);
     stopListening();
@@ -208,5 +231,5 @@ export function useVoice(onFinal: (text: string) => void, busy = false) {
     }
   }, [tts, browserSpeak, stopListening, cancelAudio]);
 
-  return { supported, listening, speaking, preparing, handsFree, error, interim, caption, listen, stopListening, speak, stopSpeaking, startConversation, pauseConversation };
+  return { supported, listening, speaking, paused, preparing, handsFree, error, interim, caption, listen, stopListening, speak, stopSpeaking, togglePause, startConversation, pauseConversation };
 }

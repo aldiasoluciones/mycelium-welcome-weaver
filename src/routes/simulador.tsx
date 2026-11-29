@@ -17,7 +17,7 @@ export const Route = createFileRoute("/simulador")({
 
 const SCENARIOS = [
   { icon: Briefcase, role: "Ventas (Truffle)", title: "Cliente enterprise exigente", scenario: "Un director de operaciones de una empresa grande quiere una demo mañana y pregunta por la seguridad de sus datos." },
-  { icon: Wrench, role: "Ingeniería (Celia)", title: "Bloqueo técnico", scenario: "Un conector MCP de Google Workspace falla en producción desde hace 3 horas y un colega te pide ayuda." },
+  { icon: Wrench, role: "Ingeniería (Maitake)", title: "Bloqueo técnico", scenario: "Un conector MCP de Google Workspace falla en producción desde hace 3 horas y un colega te pide ayuda." },
   { icon: FileText, role: "Cualquier rol", title: "Documentar una regla", scenario: "Tu líder te pide registrar en el Vault una nueva regla que reemplaza a otra anterior." },
   { icon: LifeBuoy, role: "Soporte", title: "Cliente frustrado por WhatsApp", scenario: "Un cliente escribe molesto por WhatsApp porque su agente dejó de responder." },
 ];

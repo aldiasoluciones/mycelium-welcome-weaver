@@ -39,3 +39,9 @@
 - [x] Añadir subtítulos sincronizados con los fragmentos de audio reales y transcripción visible en Myko y perfil.
 - [x] Incorporar visibilidad automática, permanente o desactivada en Sintonía; lectura estática completa sin audio, sin temporizadores que impongan un ritmo.
 - [x] Verificar 32 pruebas, respuesta citada sin audio, subtítulo durante reproducción neuronal real, avance inmediato del perfil, persistencia y vistas móvil/escritorio sin desbordes ni errores. Sin alineación palabra a palabra ni prueba de audibilidad humana.
+
+# Inclusión · Paso 4 y agentes
+- [x] Activar Myko, Maitake, Celia, Truffle y Spore con selección directa, especialidad propia y citas del Vault.
+- [x] Enlazar el tutor del perfil con su agente y unificar su área en el simulador.
+- [x] Añadir atajos de navegación, micrófono, pausa de locución y cancelación, con objetivos táctiles de 48 px.
+- [x] Verificar 65 pruebas, respuestas reales citadas de los cinco agentes, selección por flechas, enlace al tutor, pausa y reanudación neuronal con Alt+S, navegación Alt+1/2/3 y vistas móvil/escritorio sin desbordes ni errores.

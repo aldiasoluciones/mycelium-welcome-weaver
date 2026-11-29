@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useNavigate,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,6 +18,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SensoryProvider } from "@/hooks/use-sensory";
 import { SensoryButton, SensorySettings } from "@/components/brain/SensorySettings";
 import { AnnouncementsProvider } from "@/hooks/use-announcements";
+import { useNavigationShortcuts, type NavigationShortcut } from "@/hooks/use-interaction-shortcuts";
 
 function NotFoundComponent() {
   return (
@@ -127,12 +129,19 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function NavigationShortcuts() {
+  const navigate = useNavigate();
+  useNavigationShortcuts((to: NavigationShortcut) => { void navigate({ to }); });
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <AnnouncementsProvider><SensoryProvider>
+      <NavigationShortcuts />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col md:flex-row">
         <AppSidebar />

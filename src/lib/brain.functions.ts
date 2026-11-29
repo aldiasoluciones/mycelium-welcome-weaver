@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { MAX_CHAT_HISTORY, MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-history";
 import { easyReadingInput } from "@/lib/easy-reading";
+import { agentIdSchema } from "@/lib/agents";
 
 export const easyReading = createServerFn({ method: "POST" })
   .inputValidator((input) => easyReadingInput.parse(input))
@@ -22,13 +23,13 @@ export const ask = createServerFn({ method: "POST" })
       question: z.string().min(1).max(1000),
       history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(MAX_CHAT_MESSAGE_LENGTH) })).max(MAX_CHAT_HISTORY),
       humor: z.number().int().min(0).max(2),
-      focus: z.string().max(200),
+      agent: agentIdSchema,
     }).parse(d),
   )
   .handler(async ({ data }) => {
     const { askMyko, friendlyAiError } = await import("./brain.server");
     try {
-      return { ok: true as const, result: await askMyko(data.question, data.history, data.humor, data.focus) };
+      return { ok: true as const, result: await askMyko(data.question, data.history, data.humor, data.agent) };
     } catch (e) {
       return { ok: false as const, error: friendlyAiError(e) };
     }

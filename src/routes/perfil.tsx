@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Briefcase, Check, LoaderCircle, Mail, Mic, MicOff, Plus, Send, Sparkles, Sprout, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, Check, LoaderCircle, Mail, Mic, MicOff, Pause, Play, Plus, Send, Sparkles, Sprout, Wrench } from "lucide-react";
 import { brainQuery } from "@/lib/brain-query";
 import { saveProfile } from "@/lib/brain.functions";
 import { seo } from "@/lib/seo";
@@ -11,6 +11,8 @@ import { useSensory } from "@/hooks/use-sensory";
 import { SensoryButton } from "@/components/brain/SensorySettings";
 import { VoiceCaptions } from "@/components/brain/VoiceCaptions";
 import { useAnnouncements } from "@/hooks/use-announcements";
+import { useInteractionShortcuts } from "@/hooks/use-interaction-shortcuts";
+import { agentForTutor } from "@/lib/agents";
 import { Orb, type OrbState } from "@/components/brain/Orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -130,6 +132,15 @@ function Perfil() {
   };
 
   const voice = useVoice(handleVoice, m.isPending);
+  useInteractionShortcuts({
+    onMicrophone: () => {
+      if (!voice.supported.listen || (existing && !redo) || step >= PROFILE_STEPS.length) return;
+      if (voice.listening) voice.stopListening();
+      else voice.listen();
+    },
+    onSpeech: voice.togglePause,
+    onCancel: voice.pauseConversation,
+  });
   useEffect(() => {
     if (voice.listening) announce("Myko te está escuchando.");
     else if (voice.error) announce(voice.error);
@@ -145,7 +156,7 @@ function Perfil() {
         <Header />
         <ProfileCard p={{ ...existing }} tutor={existing.tutor} bio={existing.bio} live={false} />
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild><Link to="/asistente">Hablar con Myko</Link></Button>
+          <Button asChild><Link to="/asistente" search={{ agente: agentForTutor(existing.tutor) }}>Hablar con {existing.tutor}</Link></Button>
           <Button variant="outline" onClick={() => setRedo(true)}>Crear otro perfil</Button>
         </div>
       </div>
@@ -169,10 +180,11 @@ function Perfil() {
         <section className="min-w-0">
           <div className="flex flex-col items-center pb-3">
             <Orb state={state} size={96} onClick={() => voice.supported.listen && (voice.listening ? voice.stopListening() : voice.listen())} />
-            <Button type="button" variant="ghost" size="sm" className="mt-1" disabled={!voice.supported.listen || complete} onClick={() => (voice.listening ? voice.stopListening() : voice.listen())}>
+            <Button type="button" variant="ghost" size="sm" className="mt-1" disabled={!voice.supported.listen || complete} aria-keyshortcuts="Alt+M" onClick={() => (voice.listening ? voice.stopListening() : voice.listen())}>
               {voice.listening ? <MicOff /> : <Mic />} {voice.listening ? "Detener voz" : "Responder por voz"}
             </Button>
-            <p className="min-h-5 text-center text-xs text-muted-foreground">{voice.error || (voice.listening ? "Te escucho…" : voice.preparing ? "Preparando la voz…" : voice.speaking ? "Myko está hablando" : "Myko está listo")}</p>
+            {voice.speaking && <Button type="button" variant="outline" size="sm" disabled={voice.preparing} onClick={voice.togglePause} aria-keyshortcuts="Alt+S" aria-label={voice.paused ? "Reanudar locución" : "Pausar locución"}>{voice.paused ? <Play /> : <Pause />}{voice.paused ? "Reanudar" : "Pausar voz"}</Button>}
+            <p className="min-h-5 text-center text-xs text-muted-foreground">{voice.error || (voice.paused ? "Locución en pausa" : voice.listening ? "Te escucho…" : voice.preparing ? "Preparando la voz…" : voice.speaking ? "Myko está hablando" : "Myko está listo")}</p>
           </div>
 
           <VoiceCaptions {...voice} busy={m.isPending} busyLabel="Guardando tu perfil…" text={complete ? [...msgs].reverse().find((message) => message.who === "myko")?.text ?? "" : promptFor(step, p)} />
@@ -249,7 +261,7 @@ function Perfil() {
 
           {complete && m.isSuccess && (
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button asChild><Link to="/asistente">Hablar con Myko <ArrowRight /></Link></Button>
+              <Button asChild><Link to="/asistente" search={{ agente: agentForTutor(tutor) }}>Hablar con {tutor} <ArrowRight /></Link></Button>
               <Button variant="outline" asChild><Link to="/ruta">Ver mi ruta</Link></Button>
             </div>
           )}

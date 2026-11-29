@@ -59,6 +59,15 @@ export function SensorySettings() {
           {([["auto", "Automáticos"], ["always", "Siempre visibles"], ["off", "Desactivados"]] as const).map(([value, label]) => <label key={value} htmlFor={`${id}-captions-${value}`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"><RadioGroupItem id={`${id}-captions-${value}`} value={value} aria-label={label} />{label}</label>)}
         </RadioGroup>
       </fieldset>
+      <section aria-labelledby={`${id}-shortcuts`} className="border-t border-border pt-3">
+        <h3 id={`${id}-shortcuts`} className="text-sm font-medium">Atajos de teclado</h3>
+        <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + 1 / 2 / 3</kbd></dt><dd>Myko, La Red y El Vault</dd>
+          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + M</kbd></dt><dd>Activar o pausar el micrófono</dd>
+          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Alt + S</kbd></dt><dd>Pausar o reanudar la locución</dd>
+          <dt><kbd className="rounded border border-border bg-secondary px-2 py-1 text-foreground">Escape</kbd></dt><dd>Detener voz y micrófono</dd>
+        </dl>
+      </section>
       <p role="status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><Check className="size-4 shrink-0 text-primary" />{storageAvailable ? "Preferencias guardadas solo en este navegador. No se comparten con el equipo." : "Preferencias aplicadas en esta sesión. Este navegador no permite guardarlas."}</p>
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" className="min-h-11" onClick={() => update(DEFAULT_SENSORY)}>Restablecer</Button>

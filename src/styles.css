@@ -228,9 +228,14 @@ html[data-sensory="calm"] .sensory-orb-core,
 html[data-sensory="contrast"] .sensory-orb-core { background: var(--spore) !important; box-shadow: none !important; }
 html[data-sensory="contrast"] :focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
 html[data-sensory] button,
-html[data-sensory] [role="button"] { min-height: 44px; }
-html[data-sensory] button:has(> svg:only-child) { min-width: 44px; }
-html[data-sensory] [role="radio"] { min-height: 20px; }
+html[data-sensory] [role="button"] { min-height: 48px; }
+html[data-sensory] button:has(> svg:only-child) { min-width: 48px; }
+html[data-sensory] [role="radio"]:not(.agent-choice) { min-height: 20px; }
+html[data-sensory] .agent-choice { min-height: 48px; min-width: 48px; }
+html[data-sensory] input:not([type="checkbox"]):not([type="radio"]),
+html[data-sensory] textarea,
+html[data-sensory] [role="combobox"] { min-height: 48px; }
+.agent-selector { scrollbar-width: thin; }
 html[data-sensory] .tracking-wider,
 html[data-sensory] [class*="tracking-"] { letter-spacing: 0; }
 html[data-reduced-motion="true"] *,
